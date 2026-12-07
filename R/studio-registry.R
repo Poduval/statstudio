@@ -18,11 +18,6 @@ analysis_registry <- function() {
   )
 }
 
-#' Look up an analysis by id.
-#'
-#' @param id Analysis id.
-#' @return An `Analysis`, or `NULL`.
-#' @noRd
 #' What the user wants to know: the categories the analysis picker filters by.
 #'
 #' @return Named list: id -> `list(label =, hint =)`, in display order.
@@ -37,6 +32,11 @@ analysis_categories <- function() {
   )
 }
 
+#' Look up an analysis by id.
+#'
+#' @param id Analysis id.
+#' @return An `Analysis`, or `NULL`.
+#' @noRd
 get_analysis <- function(id) {
   for (a in analysis_registry()) if (a@id == id) return(a)
   NULL
