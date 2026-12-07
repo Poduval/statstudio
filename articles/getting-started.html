@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">statstudio</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,9 @@ statstudio package. You install the package once, start the app from R,
 and then do everything by pointing and dragging in your browser. There
 is no code to write, no server and no account: the app runs on your own
 computer and your data never leaves it.</p>
+<p><strong>Contents:</strong> <a href="#install">Install</a> · <a href="#launch">Launch</a> · <a href="#manage-your-projects">1. Manage
+your projects</a> · <a href="#load-data">2. Load data</a> · <a href="#check-how-the-data-was-read">3. Check how the data was read</a> ·
+<a href="#pick-an-analysis">4. Pick an analysis</a> · <a href="#who-is-it-for">Who is it for?</a></p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
@@ -76,7 +79,7 @@ computer and your data never leaves it.</p>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Poduval/statstudio"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># or from a release tarball</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"statstudio_0.1.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"statstudio_0.2.1.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
 <p>The package needs R 4.1 or newer. Its only dependencies are
 <code>shiny</code>, <code>S7</code>, <code>jsonlite</code> and
 <code>commonmark</code>; every analysis uses base R.</p>
@@ -196,11 +199,14 @@ variables.</div>
 <div class="section level2">
 <h2 id="pick-an-analysis">4. Pick an analysis<a class="anchor" aria-label="anchor" href="#pick-an-analysis"></a>
 </h2>
-<p>From the project you choose <strong>Add analysis</strong>. The hub
-shows one card per analysis; click a card to open its wizard.</p>
-<p>Every analysis follows the same four steps (Variables, Options,
-Plots, Results), described in <a href="analyses.html">Analyses in
-detail</a>.</p>
+<p>Choose <strong>Add analysis</strong> (top right of every project
+page). A window lists every analysis; search by name or method (for
+example “t-test”) or filter by goal (Describe, Compare groups, Find
+relationships, Discover groups, Visualise), then click an analysis to
+open its wizard.</p>
+<p>Every analysis is one page (Variables, Options, Preview) with
+<strong>Preview</strong> and <strong>Save to project</strong> buttons,
+described in <a href="analyses.html">Analyses in detail</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="who-is-it-for">Who is it for?<a class="anchor" aria-label="anchor" href="#who-is-it-for"></a>

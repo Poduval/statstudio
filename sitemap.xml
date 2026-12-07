@@ -1,6 +1,8 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://poduval.github.io/statstudio/404.html</loc></url>
+<url><loc>https://poduval.github.io/statstudio/CONTRIBUTING.html</loc></url>
 <url><loc>https://poduval.github.io/statstudio/articles/analyses.html</loc></url>
+<url><loc>https://poduval.github.io/statstudio/articles/deployment.html</loc></url>
 <url><loc>https://poduval.github.io/statstudio/articles/getting-started.html</loc></url>
 <url><loc>https://poduval.github.io/statstudio/articles/index.html</loc></url>
 <url><loc>https://poduval.github.io/statstudio/articles/projects-and-export.html</loc></url>

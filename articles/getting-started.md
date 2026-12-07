@@ -6,6 +6,11 @@ by pointing and dragging in your browser. There is no code to write, no
 server and no account: the app runs on your own computer and your data
 never leaves it.
 
+**Contents:** [Install](#install) · [Launch](#launch) · [1. Manage your
+projects](#manage-your-projects) · [2. Load data](#load-data) · [3.
+Check how the data was read](#check-how-the-data-was-read) · [4. Pick an
+analysis](#pick-an-analysis) · [Who is it for?](#who-is-it-for)
+
 ## Install
 
 ``` r
@@ -14,7 +19,7 @@ never leaves it.
 remotes::install_github("Poduval/statstudio")
 
 # or from a release tarball
-install.packages("statstudio_0.1.0.tar.gz", repos = NULL, type = "source")
+install.packages("statstudio_0.2.1.tar.gz", repos = NULL, type = "source")
 ```
 
 The package needs R 4.1 or newer. Its only dependencies are `shiny`,
@@ -130,11 +135,13 @@ Explore: a quick scatter plot of two numeric variables.
 
 ## 4. Pick an analysis
 
-From the project you choose **Add analysis**. The hub shows one card per
-analysis; click a card to open its wizard.
+Choose **Add analysis** (top right of every project page). A window
+lists every analysis; search by name or method (for example “t-test”) or
+filter by goal (Describe, Compare groups, Find relationships, Discover
+groups, Visualise), then click an analysis to open its wizard.
 
-Every analysis follows the same four steps (Variables, Options, Plots,
-Results), described in [Analyses in
+Every analysis is one page (Variables, Options, Preview) with
+**Preview** and **Save to project** buttons, described in [Analyses in
 detail](https://poduval.github.io/statstudio/articles/analyses.md).
 
 ## Who is it for?

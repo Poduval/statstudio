@@ -3,6 +3,11 @@
 A point-and-click tool is only useful for serious work if you can show
 what was done. STATS Studio is built around that.
 
+**Contents:** [Methods text](#methods-text-for-every-analysis) · [An R
+script that matches the app](#an-r-script-that-matches-the-app) · [What
+runs where](#what-runs-where) · [Data fingerprint and
+versions](#data-fingerprint-and-versions) · [Limits](#limits)
+
 ## Methods text for every analysis
 
 Every result includes a **Methods text** block, written from what the
@@ -20,7 +25,8 @@ together with a sentence naming the software and the R reference.
 **Export \> View R code** (on a project’s row on the home page) shows
 ordinary base-R code. Each analysis calls the same function the app does
 (`t.test`, `aov`, `TukeyHSD`, `lm`, `kmeans`, …) with the options you
-chose, so you can:
+chose. Your data preparation steps are written into it too, so the
+script rebuilds the prepared data first. You can:
 
 - re-run the analysis without the app, on any machine with R;
 - read exactly what was done, which is a gentle way to learn R;

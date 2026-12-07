@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="index.html">statstudio</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Poduval/statstudio"</span><span class="op">)</span></span></code></pre></div>
 <p>Alternatively, install from a release tarball downloaded from GitHub Releases:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"statstudio_0.1.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"statstudio_0.2.1.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
 <p>Or from a local clone of the repository:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"devtools"</span><span class="op">)</span>  <span class="co"># once</span></span>
@@ -120,9 +120,9 @@
 <div class="section level2">
 <h2 id="tour">Tour<a class="anchor" aria-label="anchor" href="#tour"></a>
 </h2>
-<p><strong>1. Manage your projects.</strong> The app opens on the <strong>Home</strong> page. Keep a separate project for each study or data set: all of them are listed in one table that you can search and sort, with their data, analyses and when they were last saved, under totals across projects. Projects are saved automatically on your computer. Press <strong>Continue</strong> to pick one up where you left it. <strong>Save</strong> downloads a folder named after the project with the full R code, the prepared data (<code>.RData</code>) and the report (<code>.html</code> and <code>.qmd</code>); the <strong>Export</strong> menu has the single formats. A <code>.ssproj</code> project file from another computer can be opened here too.</p>
+<p><strong>1. Manage your projects.</strong> The app opens on the <strong>Home</strong> page. Keep a separate project for each study or data set: all of them are listed in one table that you can search and sort, with their data, analyses and when they were last saved, under one line of totals. Projects are saved automatically on your computer. Press <strong>Continue</strong> to pick one up where you left it. <strong>Export &gt; Project folder</strong> downloads a folder named after the project with the full R code, the prepared data (<code>.RData</code>) and the report (<code>.html</code> and <code>.qmd</code>); the rest of the <strong>Export</strong> menu has the single formats. A <code>.ssproj</code> project file from another computer can be opened here too.</p>
 <div class="float">
-<img src="https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/01-landing.png" alt="Home page listing several projects, each with its data, analyses and Continue, Save and Export buttons"><div class="figcaption">Home page listing several projects, each with its data, analyses and Continue, Save and Export buttons</div>
+<img src="https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/01-landing.png" alt="Home page listing several projects, each with its data, analyses and Continue and Export buttons"><div class="figcaption">Home page listing several projects, each with its data, analyses and Continue and Export buttons</div>
 </div>
 <p><strong>2. Start a project.</strong> Click <strong>New project</strong>, name it, then drop in a CSV/TSV/TXT file or try a built-in sample. Import settings cover delimiter and decimal mark.</p>
 <div class="float">
@@ -138,7 +138,7 @@
 </div>
 <p><strong>5. Set up an analysis.</strong> Pick one from the <strong>Analyses</strong> tab and drag variables into slots. Slots show which variable types they accept and whether they are required. Click-to-assign works too.</p>
 <div class="float">
-<img src="https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/04-wizard-variables.png" alt="Wizard step 1: assigning variables to roles"><div class="figcaption">Wizard step 1: assigning variables to roles</div>
+<img src="https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/04-wizard-variables.png" alt="Assigning variables to roles"><div class="figcaption">Assigning variables to roles</div>
 </div>
 <p><strong>6. Read the results.</strong> Tables (downloadable as CSV), a plain-language summary, and plots (downloadable as PNG), here the fit of a regression.</p>
 <div class="float">
@@ -364,11 +364,11 @@
 <p>STATS Studio is about doing your analysis in R through a simple interface, managing it as a project and taking it all with you as R code. These are its design choices; some of the tools above share some of them.</p>
 <ul>
 <li>
-<strong>Simple interface.</strong> One card per analysis, then a wizard with drag-and-drop slots that show which variable types they accept.</li>
+<strong>Simple interface.</strong> One card per analysis, then one page with drag-and-drop slots, a preview and Save to project that show which variable types they accept.</li>
 <li>
 <strong>Project management.</strong> A home page lists your projects. Inside each, results are kept in chapters with their own row filters, and can be edited, reordered or moved.</li>
 <li>
-<strong>The complete project, in R.</strong> <strong>Save</strong> downloads one folder (as a zip) with the R script, the prepared data (<code>.RData</code>) and the report (<code>.html</code> and <code>.qmd</code>). The script uses base R only and does not need statstudio, so you can continue working in R. Its plots are simplified versions of those in the app.</li>
+<strong>The complete project, in R.</strong> <strong>Export &gt; Project folder</strong> downloads one folder (as a zip) with the R script, the prepared data (<code>.RData</code>) and the report (<code>.html</code> and <code>.qmd</code>). The script uses base R only and does not need statstudio, so you can continue working in R. Its plots are simplified versions of those in the app.</li>
 <li>
 <strong>A way into R coding.</strong> The script is laid out by chapter and analysis, with comments, and can be run one section at a time. It is a working starting point to learn from and to extend with more advanced methods.</li>
 <li>
@@ -389,7 +389,7 @@
 <div class="section level2">
 <h2 id="extending">Extending<a class="anchor" aria-label="anchor" href="#extending"></a>
 </h2>
-<p>Analyses are plug-ins registered in <code>analysis_registry()</code> (<code>R/studio-registry.R</code>). A new analysis is an engine (<code>R/calc-*.R</code>), plots (<code>R/plot-*.R</code>) and an R script generator (<code>R/script-*.R</code>) and a spec (<code>R/analysis-*.R</code>).</p>
+<p>Analyses are plug-ins registered in <code>analysis_registry()</code> (<code>R/studio-registry.R</code>). A new analysis is an engine (<code>R/calc-*.R</code>), plots (<code>R/plot-*.R</code>), an R script generator (<code>R/script-*.R</code>) and a spec (<code>R/analysis-*.R</code>). The structure of the code and the files that move together are described in <a href="https://github.com/Poduval/statstudio/blob/main/dev/CODEBASE.md" class="external-link"><code>dev/CODEBASE.md</code></a>.</p>
 </div>
 <div class="section level2">
 <h2 id="contributors">Contributors<a class="anchor" aria-label="anchor" href="#contributors"></a>
@@ -414,6 +414,12 @@
 </ul>
 </div>
 
+<div class="community">
+<h2 data-toc-skip>Community</h2>
+<ul class="list-unstyled">
+<li><a href="CONTRIBUTING.html">Contributing guide</a></li>
+</ul>
+</div>
 
 <div class="citation">
 <h2 data-toc-skip>Citation</h2>

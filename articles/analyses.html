@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">statstudio</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,11 @@
 
     
     
-<p>All analyses share one wizard with four steps:</p>
+<p><strong>Contents:</strong> <a href="#the-wizard">The wizard</a> · <a href="#descriptive-statistics">Descriptive statistics</a> · <a href="#hypothesis-tests">Hypothesis tests</a> · <a href="#anova">ANOVA</a> · <a href="#correlation-and-regression">Correlation and regression</a> · <a href="#clustering-k-means">Clustering</a> · <a href="#visualisation">Visualisation</a></p>
+<div class="section level2">
+<h2 id="the-wizard">The wizard<a class="anchor" aria-label="anchor" href="#the-wizard"></a>
+</h2>
+<p>All analyses share one page with three sections, no Next button:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Variables</strong>: drag variables from the list on the left
@@ -75,18 +79,20 @@ type is refused with a clear message.</li>
 <strong>Options</strong>: sensible defaults; change only what you
 need.</li>
 <li>
-<strong>Plots</strong>: appearance of the plots. These can also be
-changed after running.</li>
-<li>
-<strong>Results</strong>: a plain-language conclusion, a copyable
-methods paragraph, tables that download as CSV, and plots that download
-as PNG.</li>
+<strong>Preview</strong>: press <strong>Preview</strong> to see a
+plain-language conclusion, a copyable methods paragraph, tables that
+download as CSV, and plots that download as PNG. The <strong>Plot
+options</strong> panel changes how the plots look (titles, bins, trend
+lines and so on) and the plots update at once. You can add notes here
+too.</li>
 </ol>
-<p>The result is added to your project automatically. Going back and
-running again updates the same item.</p>
+<p>Nothing is added to your project until you press <strong>Save to
+project</strong>. Next to it, <strong>Save in</strong> chooses the
+chapter (or a new one). Editing a saved item reopens this page;
+<strong>Update item</strong> saves the changes.</p>
 <div class="float">
-<img src="images/regression-1-variables.png" alt="The wizard, step 1: variables assigned to their slots, here for a regression."><div class="figcaption">The wizard, step 1: variables assigned to their
-slots, here for a regression.</div>
+<img src="images/regression-1-variables.png" alt="The page with variables variables assigned to their slots, here for a regression."><div class="figcaption">The page with variables variables assigned to
+their slots, here for a regression.</div>
 </div>
 <table class="table">
 <colgroup>
@@ -143,6 +149,7 @@ regression</a></td>
 </tr>
 </tbody>
 </table>
+</div>
 <div class="section level2">
 <h2 id="descriptive-statistics">Descriptive statistics<a class="anchor" aria-label="anchor" href="#descriptive-statistics"></a>
 </h2>
@@ -172,7 +179,7 @@ methods text above it.</div>
 <div class="section level2">
 <h2 id="hypothesis-tests">Hypothesis tests<a class="anchor" aria-label="anchor" href="#hypothesis-tests"></a>
 </h2>
-<p>Seven tests, each with a plot and a plain-language conclusion:</p>
+<p>Ten tests, each with a plot and a plain-language conclusion:</p>
 <table class="table">
 <colgroup>
 <col width="50%">

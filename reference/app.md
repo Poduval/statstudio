@@ -24,6 +24,13 @@ from the project list in the app. Use
 `options(statstudio.workspace = FALSE)` to turn autosave off. Set the
 option before calling `app()`.
 
+Uploads are limited to 50 MB; change the limit with
+`options(statstudio.max_upload_mb = 200)`. Each session gets its own
+in-memory project, but saved projects share one workspace folder, so set
+a separate `statstudio.workspace` (or turn autosave off) when several
+people use one server. See the "Running STATS Studio on a server"
+article.
+
 ## Examples
 
 ``` r

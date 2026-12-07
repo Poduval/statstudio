@@ -11,7 +11,7 @@ correlation and regression, or k-means clustering with guided wizards."><meta pr
 
     <a class="navbar-brand me-2" href="../index.html">statstudio</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,6 +62,11 @@ from the project list in the app. Use
 <code>options(statstudio.workspace = "path")</code> to save them elsewhere, or
 <code>options(statstudio.workspace = FALSE)</code> to turn autosave off. Set the
 option before calling <code>app()</code>.</p>
+<p>Uploads are limited to 50 MB; change the limit with
+<code>options(statstudio.max_upload_mb = 200)</code>. Each session gets its own
+in-memory project, but saved projects share one workspace folder, so
+set a separate <code>statstudio.workspace</code> (or turn autosave off) when several
+people use one server. See the "Running STATS Studio on a server" article.</p>
     </div>
 
     <div class="section level2">

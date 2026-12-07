@@ -1,6 +1,14 @@
 # Analyses in detail
 
-All analyses share one wizard with four steps:
+**Contents:** [The wizard](#the-wizard) · [Descriptive
+statistics](#descriptive-statistics) · [Hypothesis
+tests](#hypothesis-tests) · [ANOVA](#anova) · [Correlation and
+regression](#correlation-and-regression) ·
+[Clustering](#clustering-k-means) · [Visualisation](#visualisation)
+
+## The wizard
+
+All analyses share one page with three sections, no Next button:
 
 1.  **Variables**: drag variables from the list on the left into the
     slots, or click a variable and then a slot. Each slot says whether
@@ -8,19 +16,20 @@ All analyses share one wizard with four steps:
     (numeric, categorical, or any). A variable of the wrong type is
     refused with a clear message.
 2.  **Options**: sensible defaults; change only what you need.
-3.  **Plots**: appearance of the plots. These can also be changed after
-    running.
-4.  **Results**: a plain-language conclusion, a copyable methods
-    paragraph, tables that download as CSV, and plots that download as
-    PNG.
+3.  **Preview**: press **Preview** to see a plain-language conclusion, a
+    copyable methods paragraph, tables that download as CSV, and plots
+    that download as PNG. The **Plot options** panel changes how the
+    plots look (titles, bins, trend lines and so on) and the plots
+    update at once. You can add notes here too.
 
-The result is added to your project automatically. Going back and
-running again updates the same item.
+Nothing is added to your project until you press **Save to project**.
+Next to it, **Save in** chooses the chapter (or a new one). Editing a
+saved item reopens this page; **Update item** saves the changes.
 
-![The wizard, step 1: variables assigned to their slots, here for a
+![The page with variables variables assigned to their slots, here for a
 regression.](images/regression-1-variables.png)
 
-The wizard, step 1: variables assigned to their slots, here for a
+The page with variables variables assigned to their slots, here for a
 regression.
 
 | Analysis | Based on |
@@ -54,7 +63,7 @@ Results: numeric summary per group, with the methods text above it.
 
 ## Hypothesis tests
 
-Seven tests, each with a plot and a plain-language conclusion:
+Ten tests, each with a plot and a plain-language conclusion:
 
 | Test | Needs |
 |----|----|

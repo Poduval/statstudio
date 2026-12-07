@@ -23,3 +23,9 @@
 
   How STATS Studio keeps results checkable: methods text, exported
   scripts and what runs where.
+
+- [Running STATS Studio on a
+  server](https://poduval.github.io/statstudio/articles/deployment.md):
+
+  Settings to check before several people use one copy of the app:
+  workspace folder, upload limit and what is stored.

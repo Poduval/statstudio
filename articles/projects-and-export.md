@@ -10,7 +10,24 @@ analyses on the right.](images/project-full.png)
 A project: the chapter outline on the left, the row filter and the
 analyses on the right.
 
+**Contents:** [Chapters](#chapters) · [Multiple
+testing](#multiple-testing-in-a-chapter) · [Data
+preparation](#data-preparation) · [Row filters](#row-filters) · [Edit
+and re-run](#edit-and-re-run) · [Notes](#notes) · [Report
+preview](#report-preview) · [Save and reopen](#save-and-reopen) ·
+[Download a project folder](#download-a-project-folder) ·
+[Export](#export) · [Dark mode](#dark-mode)
+
 ## Chapters
+
+- Add, rename, reorder, duplicate and delete chapters from the outline.
+- **Duplicate** a chapter, change its filter, and you can compare two
+  subsets side by side with identical analyses.
+- Items (analyses and notes) can be moved up and down, moved to another
+  chapter, edited and deleted. A moved item uses the rows of its new
+  chapter.
+
+## Multiple testing in a chapter
 
 When a chapter contains two or more p-values (for example several
 hypothesis tests and an ANOVA), a **Multiple testing in this chapter**
@@ -19,12 +36,12 @@ should expect by chance and lists every p-value with its adjusted value
 (Holm by default; Bonferroni or Benjamini-Hochberg can be chosen). The
 exported report includes the same table.
 
-- Add, rename, reorder, duplicate and delete chapters from the outline.
-- **Duplicate** a chapter, change its filter, and you can compare two
-  subsets side by side with identical analyses.
-- Items (analyses and notes) can be moved up and down, moved to another
-  chapter, edited and deleted. A moved item uses the rows of its new
-  chapter.
+## Data preparation
+
+Steps added under **Data \> Prepare** (calculated columns, transforms,
+bins, merged categories, row and column filters) belong to the project,
+not to a chapter. They run before the chapter filters, are saved in the
+project file and are written into the R code and the report.
 
 ## Row filters
 
@@ -47,8 +64,8 @@ recomputed on the new rows.
 ## Edit and re-run
 
 Click **Edit** on an item to reopen its wizard with the variables and
-options restored. Running again updates the same item instead of adding
-a new one.
+options restored. Press **Update item** to change the same item instead
+of adding a new one.
 
 ## Notes
 
@@ -78,23 +95,24 @@ The report preview, with edit buttons on your own text.
 Projects are saved automatically on your computer and listed on the
 **Home** page. Start a new one with **New project**: give it a name,
 then upload data, pick a sample, or choose one of the 41 example data
-sets from the **Data library**. The project’s pages (**Data**,
-**Analyses**, **Report**) sit in their own row of tabs below the top
-bar.
+sets from the **Data library**. The project’s pages (**1 Data**, **2
+Analyses**, **3 Report**) are tabs in the top bar, next to the project
+name and the **Add analysis** button.
 
 Apart from the report formats on the Report tab, saving and exporting is
 done from a project’s row on the home page.
 
-## Save a project folder
+## Download a project folder
 
-**Save** downloads a zip with one folder named after the project:
+**Export \> Project folder** (in a project’s row on the home page)
+downloads a zip with one folder named after the project:
 
 - `<name>.R`: the full R code (base R only).
 - `<name>.RData`: the prepared data (after your preparation steps and
   column types), as the object `data`.
 - `<name>-report.html`: the self-contained report.
 - `<name>.qmd`: the same report as Quarto, with its `figures/` folder.
-  Use the Export menu for R Markdown (`.Rmd`) instead.
+  Use the other Export entries for R Markdown (`.Rmd`) instead.
 - `<name>.csv`: only for large data sets, which the R code reads from a
   file instead of embedding.
 

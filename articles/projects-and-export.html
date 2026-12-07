@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">statstudio</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,15 +70,11 @@ chapter holds analyses and notes and has its own row filter.</p>
 <img src="images/project-full.png" alt="A project: the chapter outline on the left, the row filter and the analyses on the right."><div class="figcaption">A project: the chapter outline on the left, the
 row filter and the analyses on the right.</div>
 </div>
+<p><strong>Contents:</strong> <a href="#chapters">Chapters</a> · <a href="#multiple-testing-in-a-chapter">Multiple testing</a> · <a href="#data-preparation">Data preparation</a> · <a href="#row-filters">Row filters</a> · <a href="#edit-and-re-run">Edit
+and re-run</a> · <a href="#notes">Notes</a> · <a href="#report-preview">Report preview</a> · <a href="#save-and-reopen">Save and reopen</a> · <a href="#download-a-project-folder">Download a project folder</a> · <a href="#export">Export</a> · <a href="#dark-mode">Dark mode</a></p>
 <div class="section level2">
 <h2 id="chapters">Chapters<a class="anchor" aria-label="anchor" href="#chapters"></a>
 </h2>
-<p>When a chapter contains two or more p-values (for example several
-hypothesis tests and an ANOVA), a <strong>Multiple testing in this
-chapter</strong> card appears above the results. It says how many false
-positives you should expect by chance and lists every p-value with its
-adjusted value (Holm by default; Bonferroni or Benjamini-Hochberg can be
-chosen). The exported report includes the same table.</p>
 <ul>
 <li>Add, rename, reorder, duplicate and delete chapters from the
 outline.</li>
@@ -89,6 +85,25 @@ compare two subsets side by side with identical analyses.</li>
 another chapter, edited and deleted. A moved item uses the rows of its
 new chapter.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="multiple-testing-in-a-chapter">Multiple testing in a chapter<a class="anchor" aria-label="anchor" href="#multiple-testing-in-a-chapter"></a>
+</h2>
+<p>When a chapter contains two or more p-values (for example several
+hypothesis tests and an ANOVA), a <strong>Multiple testing in this
+chapter</strong> card appears above the results. It says how many false
+positives you should expect by chance and lists every p-value with its
+adjusted value (Holm by default; Bonferroni or Benjamini-Hochberg can be
+chosen). The exported report includes the same table.</p>
+</div>
+<div class="section level2">
+<h2 id="data-preparation">Data preparation<a class="anchor" aria-label="anchor" href="#data-preparation"></a>
+</h2>
+<p>Steps added under <strong>Data &gt; Prepare</strong> (calculated
+columns, transforms, bins, merged categories, row and column filters)
+belong to the project, not to a chapter. They run before the chapter
+filters, are saved in the project file and are written into the R code
+and the report.</p>
 </div>
 <div class="section level2">
 <h2 id="row-filters">Row filters<a class="anchor" aria-label="anchor" href="#row-filters"></a>
@@ -114,8 +129,8 @@ recomputed on the new rows.</p>
 <h2 id="edit-and-re-run">Edit and re-run<a class="anchor" aria-label="anchor" href="#edit-and-re-run"></a>
 </h2>
 <p>Click <strong>Edit</strong> on an item to reopen its wizard with the
-variables and options restored. Running again updates the same item
-instead of adding a new one.</p>
+variables and options restored. Press <strong>Update item</strong> to
+change the same item instead of adding a new one.</p>
 </div>
 <div class="section level2">
 <h2 id="notes">Notes<a class="anchor" aria-label="anchor" href="#notes"></a>
@@ -148,16 +163,18 @@ own text.</div>
 <strong>Home</strong> page. Start a new one with <strong>New
 project</strong>: give it a name, then upload data, pick a sample, or
 choose one of the 41 example data sets from the <strong>Data
-library</strong>. The project’s pages (<strong>Data</strong>,
-<strong>Analyses</strong>, <strong>Report</strong>) sit in their own row
-of tabs below the top bar.</p>
+library</strong>. The project’s pages (<strong>1 Data</strong>,
+<strong>2 Analyses</strong>, <strong>3 Report</strong>) are tabs in the
+top bar, next to the project name and the <strong>Add analysis</strong>
+button.</p>
 <p>Apart from the report formats on the Report tab, saving and exporting
 is done from a project’s row on the home page.</p>
 </div>
 <div class="section level2">
-<h2 id="save-a-project-folder">Save a project folder<a class="anchor" aria-label="anchor" href="#save-a-project-folder"></a>
+<h2 id="download-a-project-folder">Download a project folder<a class="anchor" aria-label="anchor" href="#download-a-project-folder"></a>
 </h2>
-<p><strong>Save</strong> downloads a zip with one folder named after the
+<p><strong>Export &gt; Project folder</strong> (in a project’s row on
+the home page) downloads a zip with one folder named after the
 project:</p>
 <ul>
 <li>
@@ -171,8 +188,8 @@ preparation steps and column types), as the object
 report.</li>
 <li>
 <code>&lt;name&gt;.qmd</code>: the same report as Quarto, with its
-<code>figures/</code> folder. Use the Export menu for R Markdown
-(<code>.Rmd</code>) instead.</li>
+<code>figures/</code> folder. Use the other Export entries for R
+Markdown (<code>.Rmd</code>) instead.</li>
 <li>
 <code>&lt;name&gt;.csv</code>: only for large data sets, which the R
 code reads from a file instead of embedding.</li>
