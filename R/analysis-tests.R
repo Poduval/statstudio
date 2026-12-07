@@ -1,11 +1,17 @@
 # ==== Hypothesis tests: module spec ====
 
+#' The `Analysis` spec for hypothesis tests: roles, options UI, plot options and `run`.
+#'
+#' @return An `Analysis` object (listed in `analysis_registry()`).
+#' @noRd
 analysis_tests <- function() {
   Analysis(
     id = "tests",
     title = "Hypothesis tests",
     description = "t-tests, Wilcoxon, Kruskal-Wallis, F-test, Shapiro-Wilk, chi-square, Fisher and McNemar, with multiple-testing adjustment across many variables.",
     icon = "flask",
+    categories = c("compare", "relate"),
+    keywords = c("t-test", "wilcoxon", "kruskal", "chi-square", "fisher", "mcnemar", "shapiro", "normality", "f-test", "p-value"),
     roles = list(
       RoleSpec("x", "Variable", "any", multiple = TRUE,
                hint = "The numeric outcome (or first categorical variable for chi-square). Add several to run the test for each, with adjusted p-values"),
@@ -35,6 +41,13 @@ analysis_tests <- function() {
   )
 }
 
+#' Run hypothesis tests and wrap the engine output as an `AnalysisResult`.
+#'
+#' @param data Data frame to analyse.
+#' @param roles Named list of the variables in each role.
+#' @param opts Named list of options.
+#' @return An `AnalysisResult`.
+#' @noRd
 run_tests <- function(data, roles, opts) {
   conf <- opt_num(opts, "conf", 0.95)
   xs <- role_vars(roles, "x")
@@ -103,6 +116,11 @@ run_tests_multi <- function(xs, args, conf, adjust) {
                                           if (length(res$y)) paste(" by", res$y) else "")))
 }
 
+#' Sentences for the "Methods text" describing a two-sample or one-sample test, built from the fitted result.
+#'
+#' @param res The engine result.
+#' @return Character vector of sentences (`AnalysisResult@methods`).
+#' @noRd
 methods_test <- function(res, conf) {
   ht <- res$test
   kind <- res$kind
@@ -150,6 +168,11 @@ methods_test <- function(res, conf) {
     ci, post, methods_alpha(res$alpha))
 }
 
+#' Sentences for the "Methods text" describing a test of several groups, built from the fitted result.
+#'
+#' @param res The engine result.
+#' @return Character vector of sentences (`AnalysisResult@methods`).
+#' @noRd
 methods_test_multi <- function(res, conf) {
   c(sprintf("The same test (%s) was run separately for each of %d variables (%s)%s.",
             trimws(res$method), length(res$x), methods_and(res$x),

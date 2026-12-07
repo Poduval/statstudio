@@ -1,39 +1,37 @@
-// Wizard behaviour: step panels, stepper state, variable search.
+// Wizard behaviour: variable search, plot options toggle.
 (function () {
   "use strict";
   var S = window.StatStudio;
 
-  function setStep(root, n) {
-    root.setAttribute("data-step", n);
-    root.querySelectorAll(".step-panel").forEach(function (p) {
-      p.classList.toggle("is-active", Number(p.getAttribute("data-step")) === n);
-    });
-    root.querySelectorAll(".step").forEach(function (s) {
-      var i = Number(s.getAttribute("data-step"));
-      s.classList.toggle("is-active", i === n);
-      s.classList.toggle("is-done", i < n);
-      var b = s.querySelector("button");
-      if (i === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
-    });
-    var label = root.querySelector(".wiz-next-label");
-    if (label) label.textContent = n === 3 ? "Run analysis" : "Next";
-    window.scrollTo(0, 0);
-    S.refresh();
-  }
-
   function register() {
-    Shiny.addCustomMessageHandler("studio:step", function (m) {
-      var root = document.getElementById(m.root);
-      if (root) setStep(root, Number(m.step));
+    Shiny.addCustomMessageHandler("studio:scroll-to", function (m) {
+      var el = document.getElementById(m.id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
-  document.addEventListener("studio:reset", function () {
-    document.querySelectorAll(".wizard").forEach(function (root) {
-      setStep(root, 1);
-      var q = root.querySelector(".var-search");
-      if (q) q.value = "";
-    });
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.Shiny && Shiny.addCustomMessageHandler) register();
+    else document.addEventListener("shiny:connected", register, { once: true });
   });
+
+  // a fresh visit starts with an empty variable search
+  document.addEventListener("studio:reset", function () {
+    document.querySelectorAll(".wizard .var-search").forEach(function (q) { q.value = ""; });
+  });
+
+  // [data-open-details="<id>"] opens that <details> (the plot options) and scrolls to it;
+  // sliders inside measure themselves again once they are visible.
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-open-details]");
+    if (!btn) return;
+    var d = document.getElementById(btn.getAttribute("data-open-details"));
+    if (!d) return;
+    d.open = true;
+    d.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  document.addEventListener("toggle", function (e) {
+    if (e.target.classList && e.target.classList.contains("plot-options-card")) S.refresh();
+  }, true);
 
   document.addEventListener("input", function (e) {
     var box = e.target.closest(".var-search");
@@ -45,8 +43,4 @@
     });
   });
 
-  document.addEventListener("DOMContentLoaded", function () {
-    if (window.Shiny && Shiny.addCustomMessageHandler) register();
-    else document.addEventListener("shiny:connected", register, { once: true });
-  });
 })();

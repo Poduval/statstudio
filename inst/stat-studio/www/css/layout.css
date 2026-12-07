@@ -15,13 +15,18 @@
 .dataset-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dataset-dim { color: var(--muted); font-weight: 500; }
 
-/* Second row: the pages of the open project */
-.projectbar { display: none; align-items: center; gap: 24px; flex-wrap: wrap; min-height: var(--projectbar-h); padding: 4px 24px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
-.studio-root[data-section="project"] .projectbar { display: flex; }
-.studio-root[data-section="project"] .dataset-chip { display: none; }
-.projectbar-title { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
-.projectbar-title .shiny-text-output { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Project pages: the same bar shows the project, its numbered steps and Add analysis */
+.projectnav, .topbar-add { display: none; }
+.studio-root[data-section="project"] .projectnav { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.studio-root[data-section="project"] .topbar-add { display: inline-flex; }
+.studio-root[data-section="project"] .crumbs, .studio-root[data-section="project"] .dataset-chip { display: none; }
+.project-switch { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-weight: 700; color: var(--text); max-width: 300px; }
+.project-switch:hover { background: var(--surface-2); }
+.project-switch .shiny-text-output { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-menu .menu { left: 0; right: auto; min-width: 200px; }
 .projectbar-tabs { display: flex; gap: 4px; }
+.crumb-num { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 7px; border-radius: 50%; background: var(--surface-2); color: var(--muted); font-size: .72rem; font-weight: 750; }
+.crumb.is-active .crumb-num { background: var(--accent); color: var(--accent-contrast); }
 
 main { min-height: calc(100vh - var(--topbar-h)); }
 .view { display: none; }
@@ -55,12 +60,27 @@ main { min-height: calc(100vh - var(--topbar-h)); }
 .cap p { color: var(--muted); font-size: .88rem; }
 .cap-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
 
-/* Hub */
-.hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
 
 @media (max-width: 900px) {
   .landing-main { grid-template-columns: 1fr; }
   .topbar { padding: 0 14px; gap: 10px; }
-  .crumbs { display: none; }
+  .brand-name { display: none; }
+  .crumbs { margin-left: 0; }
+  .projectnav { gap: 8px; }
+  .project-switch .dataset-label { display: none; }
+  .crumb { padding: 8px 8px; }
   .page { padding: 20px 14px 48px; }
 }
+@media (max-width: 640px) {
+  .topbar-add .btn-label { display: none; }
+  .crumb-num { display: none; }
+  .project-switch { max-width: 120px; }
+}
+
+/* Busy indicator: a bar under the top edge and a small label (studio.js) */
+.busy-indicator { position: fixed; inset: 0 0 auto 0; z-index: 90; pointer-events: none; visibility: hidden; }
+.studio-root.is-busy .busy-indicator { visibility: visible; }
+.busy-bar { display: block; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent) no-repeat; background-size: 35% 100%; animation: busy-slide 1.1s linear infinite; }
+@keyframes busy-slide { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.busy-label { position: fixed; top: calc(var(--topbar-h) + 10px); left: 50%; transform: translateX(-50%); padding: 6px 16px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text-2); font-weight: 600; font-size: .88rem; box-shadow: var(--shadow); }
+@media (prefers-reduced-motion: reduce) { .busy-bar { background: var(--accent); opacity: .6; } }

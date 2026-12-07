@@ -2,20 +2,23 @@
 # Outline of chapters on the left; the active chapter (title, row filter,
 # items with their results) on the right.
 
+#' UI of the project module.
+#'
+#' @param id Module id.
+#' @return A `tagList`.
+#' @noRd
 mod_project_ui <- function(id) {
   ns <- NS(id)
   div(class = "page project",
     div(class = "page-head",
-      div(h1(textOutput(ns("title"), inline = TRUE)),
-          p(class = "muted", textOutput(ns("subtitle"), inline = TRUE))),
-      div(class = "page-head-actions",
-        tags$button(type = "button", class = "btn btn-secondary", `data-set-input` = "studio_nav",
-                    `data-value` = "overview", studio_icon("table", 16), "Go to data"),
-        tags$button(type = "button", class = "btn btn-secondary", `data-set-input` = "studio_nav",
-                    `data-value` = "report", studio_icon("summary", 16), "Preview report"))),
+      div(h1("Analyses"),
+          p(class = "muted", textOutput(ns("subtitle"), inline = TRUE)))),
     div(class = "project-body",
       tags$aside(class = "outline", `aria-label` = "Chapters",
-        div(class = "pane-head", h2("Chapters"),
+        div(class = "pane-head", h2("Chapters",
+              help_tip(c("A chapter groups analyses that belong together, for example one question or one subset of the data.",
+                         "Every analysis in a chapter uses the chapter's rows (its filter). Duplicate a chapter to run the same analyses on another subset. Chapters become the numbered sections of the report."),
+                       title = "What is a chapter?")),
             tags$button(type = "button", class = "icon-btn", `data-set-input` = ns("chapter_add"),
                         `data-value` = "1", `aria-label` = "Add chapter", title = "Add chapter",
                         studio_icon("plus", 16))),
@@ -25,8 +28,7 @@ mod_project_ui <- function(id) {
           span(class = "chapter-num", textOutput(ns("chapter_num"), inline = TRUE)),
           uiOutput(ns("chapter_head"), class = "chapter-title"),
           div(class = "chapter-actions",
-            tags$button(type = "button", class = "btn btn-primary", `data-set-input` = "studio_nav",
-                        `data-value` = "hub", studio_icon("plus", 16), "Add analysis"),
+            picker_open_button(),
             uiOutput(ns("chapter_move"), class = "item-actions", inline = TRUE),
             tags$button(type = "button", class = "icon-btn", `data-set-input` = ns("chapter_dup"),
                         `data-value` = "1", `aria-label` = "Duplicate chapter",
@@ -35,7 +37,10 @@ mod_project_ui <- function(id) {
                         `data-value` = "1", `aria-label` = "Delete chapter", title = "Delete chapter",
                         `data-confirm` = "Delete this chapter and everything in it?", studio_icon("trash", 16)))),
         studio_card(class = "filter-card",
-          div(class = "filter-head", studio_icon("filter", 16), h3("Rows used in this chapter"),
+          div(class = "filter-head", studio_icon("filter", 16), h3("Rows used in this chapter",
+                help_tip(c("Keep only the rows that match, for example age above 30 or group is A. All analyses in this chapter then use just those rows.",
+                           "With several filters, choose whether a row must match all of them or any one. Steps from Prepare your data run first, on every chapter."),
+                         title = "Row filter")),
               span(class = "muted", textOutput(ns("row_count"), inline = TRUE))),
           uiOutput(ns("filter_chips")),
           tags$details(class = "filter-form",

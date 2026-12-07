@@ -41,7 +41,8 @@
 
 .items { display: flex; flex-direction: column; gap: 18px; }
 .item-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
-.item-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.item-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.item-title { min-width: 0; }
 .item-title { display: flex; align-items: center; gap: 12px; }
 .item-title h2 { font-size: 1.15rem; }
 .item-card.is-note { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
@@ -55,7 +56,7 @@
   .project-body { grid-template-columns: 1fr; }
   .outline { position: static; }
 }
-.item-actions { display: flex; align-items: center; gap: 8px; }
+.item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .note-editor { display: flex; flex-direction: column; gap: 8px; }
 .icon-btn[disabled] { opacity: .35; cursor: default; }
 .note-editor textarea, .note-card textarea, .comment-card textarea {
@@ -105,11 +106,20 @@
 .projects-filters .form-group { margin: 0; }
 .no-match { padding: 16px 0; }
 
-.project-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-.stat { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
-.stat-value { font-family: var(--head); font-size: 1.7rem; font-weight: 750; color: var(--accent); font-variant-numeric: tabular-nums; }
-.stat-label { font-weight: 650; font-size: .9rem; }
-.stat-detail { color: var(--muted); font-size: .8rem; }
+.project-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; color: var(--text-2); font-size: .95rem; }
+.project-stats .stat { display: inline; }
+.project-stats .stat + .stat::before { content: "\00b7"; margin: 0 10px; color: var(--muted); }
+.project-stats strong { color: var(--accent); font-family: var(--head); font-weight: 750; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.stat-detail { color: var(--muted); margin-left: 4px; }
+
+/* "How it works / What you can do": open for new users, folded once there are projects */
+.landing-more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.landing-more > summary::-webkit-details-marker { display: none; }
+.landing-more > summary::before { content: "\25B8"; color: var(--muted); transition: transform .15s; }
+.landing-more[open] > summary::before { transform: rotate(90deg); }
+.landing-more > summary h2 { font-size: 1.05rem; color: var(--text-2); }
+.landing-more[open] > summary { margin-bottom: 14px; }
+.landing-more > .landing-guide { margin-bottom: 28px; }
 
 /* No scrolling wrapper: it would clip the Export menu. */
 .project-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); font-size: .88rem; }

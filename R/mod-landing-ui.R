@@ -4,6 +4,10 @@
 # project starts here ("New project" -> name + data), and every export (report,
 # R code, data, project folder) is made from a project's row on this page.
 
+#' The "how it works" steps shown on the landing page.
+#'
+#' @return List of step definitions.
+#' @noRd
 landing_steps <- function() {
   list(
     list("New project", "Click New project and give it a name."),
@@ -14,6 +18,10 @@ landing_steps <- function() {
   )
 }
 
+#' The feature list shown on the landing page.
+#'
+#' @return List of feature definitions.
+#' @noRd
 landing_features <- function() {
   list(
     list("table", "Data overview and preparation", "Profile every column, fix types, add columns, bins and filters."),
@@ -23,6 +31,11 @@ landing_features <- function() {
   )
 }
 
+#' UI of the landing module.
+#'
+#' @param id Module id.
+#' @return A `tagList`.
+#' @noRd
 mod_landing_ui <- function(id) {
   ns <- NS(id)
   div(class = "page landing",
@@ -39,7 +52,10 @@ mod_landing_ui <- function(id) {
     div(class = "projects",
       conditionalPanel("output.has_projects", ns = ns,
         div(class = "projects-head",
-          div(h2("Your projects"),
+          div(h2("Your projects",
+                 help_tip(c("Every project is saved automatically on this computer; you can close the app and continue later.",
+                            "Export offers the whole project as a folder (R code, prepared data and report) or as single files: the report, Quarto, R Markdown, Markdown, the data as CSV, or the project file (.ssproj) to open on another computer."),
+                          title = "Saving and exporting")),
               span(class = "muted", title = paste("Saved in", workspace_dir(create = FALSE) %||% ""),
                    "Saved automatically")),
           div(class = "projects-filters",
@@ -52,24 +68,34 @@ mod_landing_ui <- function(id) {
         span("Open a project file (.ssproj) from another computer or an earlier save"),
         div(class = "dropzone-input",
             fileInput(ns("project_file"), NULL, multiple = FALSE, accept = ".ssproj"))),
-    div(class = "landing-guide",
-      h2("How it works"),
-      tags$ol(class = "steps",
-        lapply(landing_steps(), function(s) {
-          tags$li(class = "step", h3(s[[1]]), p(s[[2]]))
-        }))),
-    div(class = "landing-caps",
-      h2("What you can do"),
-      div(class = "cap-grid cap-grid-wide",
-        lapply(analysis_registry(), function(a) {
-          div(class = "cap", div(class = "cap-icon", studio_icon(a@icon, 20)),
-              div(h3(a@title), p(a@description)))
-        }),
-        lapply(landing_features(), function(f) {
-          div(class = "cap", div(class = "cap-icon", studio_icon(f[[1]], 20)),
-              div(h3(f[[2]]), p(f[[3]])))
-        })))
+    # New users see the introduction; once there are projects it folds away
+    # (static panels, so a section the user opened stays open).
+    conditionalPanel("!output.has_projects", ns = ns, landing_intro(open = TRUE)),
+    conditionalPanel("output.has_projects", ns = ns, landing_intro(open = FALSE))
   )
+}
+
+# "How it works" and "What you can do", as one section that can fold.
+landing_intro <- function(open = TRUE) {
+  tags$details(class = "landing-more", open = if (open) NA,
+    tags$summary(h2("How it works and what you can do")),
+      div(class = "landing-guide",
+        h2("How it works"),
+        tags$ol(class = "steps",
+          lapply(landing_steps(), function(s) {
+            tags$li(class = "step", h3(s[[1]]), p(s[[2]]))
+          }))),
+      div(class = "landing-caps",
+        h2("What you can do"),
+        div(class = "cap-grid cap-grid-wide",
+          lapply(analysis_registry(), function(a) {
+            div(class = "cap", div(class = "cap-icon", studio_icon(a@icon, 20)),
+                div(h3(a@title), p(a@description)))
+          }),
+          lapply(landing_features(), function(f) {
+            div(class = "cap", div(class = "cap-icon", studio_icon(f[[1]], 20)),
+                div(h3(f[[2]]), p(f[[3]])))
+          }))))
 }
 
 # The Export menu of one project; `ns` makes the output ids.
@@ -78,6 +104,7 @@ landing_export_menu <- function(ns, pid) {
   tags$details(class = "move-menu export-menu",
     tags$summary(class = "btn btn-secondary btn-sm", studio_icon("download", 16), "Export"),
     div(class = "menu",
+      dl("folder", "Project folder (R code, data, report)"),
       dl("report", "Report (HTML)"),
       dl("qmd", "Quarto (.qmd)"),
       dl("rmd", "R Markdown (.Rmd)"),
@@ -87,6 +114,10 @@ landing_export_menu <- function(ns, pid) {
       dl("file", "Project file (.ssproj)")))
 }
 
+#' The empty state shown when there are no saved projects.
+#'
+#' @return A `tagList`.
+#' @noRd
 landing_empty <- function() {
   studio_card(class = "empty-projects",
     studio_icon("folder", 28),
@@ -118,25 +149,23 @@ analysis_type_labels <- function(counts, max_shown = 3L) {
   if (extra > 0L) c(labels[seq_len(max_shown)], sprintf("+%d more", extra)) else labels
 }
 
-# The row of key indicators, from workspace_totals().
+# One quiet line of totals over all projects (from workspace_totals()); the
+# analysis types are in its tooltip. Preparation steps and notes are left out:
+# they matter inside a project, not on the home page.
 landing_stats <- function(totals) {
   num <- function(x) format(x, big.mark = ",", trim = TRUE)
-  stat <- function(value, label, detail = NULL) {
-    div(class = "stat",
-        span(class = "stat-value", value),
-        span(class = "stat-label", label),
-        if (!is.null(detail)) span(class = "stat-detail", detail))
+  item <- function(n, one, many = paste0(one, "s"), extra = NULL) {
+    span(class = "stat", strong(num(n)), if (n == 1) one else many, extra)
   }
   types <- if (length(totals$by_type)) {
     paste(analysis_type_labels(totals$by_type), collapse = " \u00b7 ")
-  } else "None saved yet"
-  div(class = "project-stats", role = "group", `aria-label` = "Totals over all projects",
-    stat(num(totals$projects), if (totals$projects == 1L) "Project" else "Projects"),
-    stat(format_bytes(totals$bytes), "Data", count_words(totals$rows, "row")),
-    stat(num(totals$analyses), if (totals$analyses == 1L) "Saved analysis" else "Saved analyses", types),
-    stat(num(totals$steps), if (totals$steps == 1L) "Preparation step" else "Preparation steps"),
-    stat(num(totals$chapters), if (totals$chapters == 1L) "Chapter" else "Chapters",
-         count_words(totals$notes, "note")))
+  } else "No analyses saved yet"
+  div(class = "project-stats", role = "group", `aria-label` = "Totals over all projects", title = types,
+    item(totals$projects, "project"),
+    span(class = "stat", strong(num(totals$rows)), if (totals$rows == 1) "row" else "rows", "of data",
+         span(class = "stat-detail", paste0("(", format_bytes(totals$bytes), ")"))),
+    item(totals$analyses, "analysis", "analyses"),
+    item(totals$chapters, "chapter"))
 }
 
 # One row per project (rows of workspace_list()); `current` is the open one.
@@ -169,9 +198,6 @@ landing_project_table <- function(d, ns, current = NULL) {
           tags$button(type = "button", class = "btn btn-primary btn-sm",
                       `data-set-input` = ns("open_project"), `data-value` = r$id,
                       if (is_open) "Continue" else "Open"),
-          downloadLink(ns(paste0("folder_", r$id)), class = "btn btn-secondary btn-sm",
-                       title = "Download a folder with the R code, the prepared data (.RData) and the report",
-                       label = tagList(studio_icon("save", 16), "Save")),
           landing_export_menu(ns, r$id),
           # the open project cannot be deleted; keep its place so buttons line up
           if (is_open) span(class = "icon-spacer") else {

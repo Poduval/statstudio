@@ -18,7 +18,7 @@ test_that("each wizard module captures its own analysis", {
 
 test_that("router refuses analysis views until data is loaded", {
   shiny::testServer(studio_server, {
-    session$setInputs(studio_nav = "hub")
+    session$setInputs(studio_nav = "wiz-anova")
     expect_equal(state$rv$view, "landing")
     state$set_data(datasets::iris, "iris")
     expect_equal(state$rv$view, "overview")
@@ -29,41 +29,70 @@ test_that("router refuses analysis views until data is loaded", {
   })
 })
 
-test_that("wizard walks variables -> options -> plots -> results", {
+test_that("wizard previews without touching the project, then saves one item", {
   state <- studio_state()
   state$set_data(datasets::ToothGrowth, "ToothGrowth")
+  n_items <- function() length(shiny::isolate(state$rv$project)@chapters[[1]]@items)
   shiny::testServer(mod_wizard_server,
                     args = list(analysis = get_analysis("tests"), state = state), {
     session$setInputs(roles = list(x = list("len"), y = list("supp")), opt_test = "t2",
                       opt_alternative = "two.sided", opt_mu = 0, opt_conf = 0.95,
                       opt_var_equal = FALSE)
     expect_length(issues(), 0L)
-    session$setInputs(step_go = "next"); expect_equal(step(), 2L)
-    session$setInputs(step_go = "next"); expect_equal(step(), 3L)
-    session$setInputs(step_go = "next"); expect_equal(step(), 4L)
+    expect_equal(run_state()$status, "idle")
+    session$setInputs(preview = 1)
     st <- run_state()
     expect_equal(st$status, "ok")
     expect_equal(st$result@payload$res$test$p.value, stats::t.test(len ~ supp, datasets::ToothGrowth)$p.value)
-    session$setInputs(step_go = "back"); expect_equal(step(), 3L)
+    expect_equal(n_items(), 0L)          # a preview stores nothing
+    session$setInputs(opt_conf = 0.9)    # now the preview is out of date
+    expect_false(identical(shown_key(), current_key()))
+    session$setInputs(comment = "OJ looks higher", save = 1)
+    expect_equal(n_items(), 1L)
+    item <- shiny::isolate(state$rv$project)@chapters[[1]]@items[[1]]
+    expect_equal(item@opts$conf, 0.9)    # saved what the refreshed preview shows
+    expect_equal(item@text, "OJ looks higher")
+    expect_equal(state$rv$view, "project")
   })
 })
 
-test_that("wizard blocks Next without required variables and surfaces run errors", {
+test_that("saving can target another chapter or a new chapter", {
+  state <- studio_state()
+  state$set_data(datasets::ToothGrowth, "ToothGrowth")
+  state$update(function(p) project_add_chapter(p, "Second"))
+  second <- shiny::isolate(state$rv$project)@chapters[[2]]@id
+  shiny::testServer(mod_wizard_server,
+                    args = list(analysis = get_analysis("tests"), state = state), {
+    session$setInputs(roles = list(x = list("len"), y = list("supp")), opt_test = "t2",
+                      opt_alternative = "two.sided", opt_mu = 0, opt_conf = 0.95,
+                      opt_var_equal = FALSE, save_chapter = second)
+    session$setInputs(save = 1)
+    ch <- shiny::isolate(state$rv$project)@chapters
+    expect_length(ch[[1]]@items, 0L)
+    expect_length(ch[[2]]@items, 1L)
+    session$setInputs(save_chapter = "__new__", save = 2)
+    ch <- shiny::isolate(state$rv$project)@chapters
+    expect_length(ch, 3L)
+    expect_length(ch[[3]]@items, 1L)
+  })
+})
+
+test_that("wizard blocks Preview and Save without required variables and surfaces run errors", {
   state <- studio_state()
   state$set_data(datasets::ToothGrowth, "ToothGrowth")
   shiny::testServer(mod_wizard_server,
                     args = list(analysis = get_analysis("tests"), state = state), {
     session$setInputs(roles = list(x = list(), y = list()))
-    session$setInputs(step_go = "next")
-    expect_equal(step(), 1L)
+    session$setInputs(preview = 1, save = 1)
+    expect_equal(run_state()$status, "idle")
+    expect_length(shiny::isolate(state$rv$project)@chapters[[1]]@items, 0L)
     # chi-square with a numeric variable fails inside the engine, not the app
     session$setInputs(roles = list(x = list("len"), y = list("supp")), opt_test = "chisq")
-    session$setInputs(step_go = "next")
-    session$setInputs(step_go = "next")
-    session$setInputs(step_go = "next")
-    expect_equal(step(), 4L)
+    session$setInputs(preview = 2)
     expect_equal(run_state()$status, "error")
     expect_match(run_state()$message, "categorical")
+    session$setInputs(save = 2)
+    expect_length(shiny::isolate(state$rv$project)@chapters[[1]]@items, 0L)
   })
 })
 

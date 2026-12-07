@@ -1,5 +1,10 @@
 # ==== App shell: server and router ====
 
+#' Top-level server: creates the state, the router and every module.
+#'
+#' @param input,output,session Shiny server arguments.
+#' @return Called for its side effects.
+#' @noRd
 studio_server <- function(input, output, session) {
   state <- studio_state()
 
@@ -8,7 +13,7 @@ studio_server <- function(input, output, session) {
   mod_datasets_server("datasets", state)
   mod_dataset_server("dataset", state)
   mod_data_overview_server("overview", state)
-  mod_hub_server("hub", state)
+  mod_picker_server("picker", state)
   mod_project_server("project", state)
   mod_report_server("report", state)
   # lapply (not a for loop) so each module captures its own analysis
@@ -39,6 +44,21 @@ studio_server <- function(input, output, session) {
     })
   })
 
+  # Browser side: the URL hash follows the view (history, back/forward, reload;
+  # www/js/studio.js). The client remembers the id of the open project and, after
+  # a reload on one of its pages, asks to get it back. The id is only used
+  # through workspace_load(), which accepts safe ids of saved projects.
+  observeEvent(state$rv$project_id, ignoreNULL = TRUE,
+    session$sendCustomMessage("studio:project", list(id = state$rv$project_id)))
+  observeEvent(input$studio_resume, {
+    req(!state$has_data())
+    id <- as.character(input$studio_resume$id)[1L]
+    view <- as.character(input$studio_resume$view)[1L]
+    req(valid_project_id(id))
+    view <- if (isTRUE(view %in% c("overview", "report"))) view else "project"
+    open_workspace_project(session, state, id, view = view, quiet = TRUE)
+  })
+
   # router: the client asks, the server decides (guards against missing data)
   observeEvent(input$studio_nav, {
     view <- input$studio_nav
@@ -49,7 +69,7 @@ studio_server <- function(input, output, session) {
       studio_toast(session, "Start a project first: create a new one or open one from the list.", "warn")
       view <- "landing"
     }
-    if (state$has_data() && (view %in% c("project", "hub") || startsWith(view, "wiz-"))) {
+    if (state$has_data() && (view == "project" || startsWith(view, "wiz-"))) {
       state$ensure_chapter()
     }
     # an analysis opened from outside the wizards always starts clean

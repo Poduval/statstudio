@@ -37,42 +37,31 @@ test_that("router: project needs data, and entering a wizard starts it clean", {
     state$set_data(datasets::iris, "iris")
     session$setInputs(studio_nav = "project")
     expect_equal(state$rv$view, "project")
-    session$setInputs(studio_nav = "hub")
     n <- state$rv$reset
     session$setInputs(studio_nav = "wiz-anova")
     expect_equal(state$rv$reset, n + 1L)
   })
 })
 
-test_that("running a wizard adds one item to the active chapter, and re-running updates it", {
+test_that("saving a wizard adds one item to the active chapter; a new visit adds another", {
   state <- tg_state()
   shiny::testServer(mod_wizard_server,
                     args = list(analysis = get_analysis("tests"), state = state), {
-    run <- function() {
-      session$setInputs(step_go = "1")
-      session$setInputs(step_go = "next"); session$setInputs(step_go = "next")
-      session$setInputs(step_go = "next")
-    }
     session$setInputs(roles = list(x = list("len"), y = list("supp")), opt_test = "t2",
                       opt_alternative = "two.sided", opt_mu = 0, opt_conf = 0.95,
                       opt_var_equal = FALSE)
-    run()
+    session$setInputs(preview = 1)
     expect_equal(run_state()$status, "ok")
+    expect_length(state$rv$project@chapters[[1]]@items, 0L)
+    session$setInputs(save = 1)
     items <- state$rv$project@chapters[[1]]@items
     expect_length(items, 1L)
     expect_equal(items[[1]]@roles$x, "len")
     expect_equal(items[[1]]@opts$conf, 0.95)
 
-    session$setInputs(opt_conf = 0.9)
-    run()
-    items <- state$rv$project@chapters[[1]]@items
-    expect_length(items, 1L)
-    expect_equal(items[[1]]@opts$conf, 0.9)
-    expect_equal(run_state()$result@payload$res$test$conf.int |> attr("conf.level"), 0.9)
-
     state$bump_reset()          # a new visit starts a new analysis
     session$setInputs(roles = list(x = list("len"), y = list("supp")))
-    run()
+    session$setInputs(save = 2)
     expect_length(state$rv$project@chapters[[1]]@items, 2L)
   })
 })
@@ -86,8 +75,7 @@ test_that("the wizard analyses the chapter's filtered rows and says so when the 
                     args = list(analysis = get_analysis("descriptives"), state = state), {
     session$setInputs(roles = list(vars = list("len"), group = list()),
                       opt_stats = "n", opt_digits = 2)
-    session$setInputs(step_go = "next"); session$setInputs(step_go = "next")
-    session$setInputs(step_go = "next")
+    session$setInputs(preview = 1)
     expect_equal(run_state()$status, "ok")
     expect_equal(nrow(run_state()$result@payload$data), 30L)
   })
@@ -106,8 +94,8 @@ test_that("project view: filters, chapters, notes and items", {
   state$update(function(p) project_add_item(p, cid, Item("analysis", "descriptives",
     roles = list(vars = "len"), opts = list(stats = "mean", digits = 2))))
   shiny::testServer(mod_project_server, args = list(state = state), {
-    expect_match(output$title, "ToothGrowth")
-    expect_match(paste(output$items$html, collapse = ""), "Descriptive statistics")
+    expect_match(output$subtitle, "ToothGrowth")
+    expect_match(items_html(output, state), "Descriptive statistics")
 
     # filter
     session$setInputs(f_col = "supp", f_op = "==", f_val = "VC", f_add = 1)
@@ -202,30 +190,28 @@ test_that("the project view's Edit button opens the item in its wizard", {
   })
 })
 
-test_that("an opened item shows its results, and re-running updates the same item", {
+test_that("an opened item shows its results, and saving updates the same item", {
   state <- edit_state()
   state$open_item(shiny::isolate(state$rv$active), first_item(state)@id)
   shiny::testServer(mod_wizard_server,
                     args = list(analysis = get_analysis("tests"), state = state), {
     session$flushReact()          # the observer for the pending edit runs here
     expect_equal(run_state()$status, "ok")
-    expect_equal(step(), 4L)
+    expect_true(editing())
     expect_equal(bound()$item, first_item(state)@id)
 
     # the browser echoes the restored slots and options back
     session$setInputs(roles = list(x = list("len"), y = list("supp")),
                       opt_test = "t2", opt_alternative = "two.sided", opt_mu = 0,
                       opt_conf = 0.9, opt_var_equal = FALSE)
-    session$setInputs(step_go = "3")
-    session$setInputs(step_go = "next")
-    expect_equal(step(), 4L)
+    session$setInputs(save = 1)
     items <- state$rv$project@chapters[[1]]@items
     expect_length(items, 1L)
     expect_equal(items[[1]]@opts$conf, 0.9)
   })
 })
 
-test_that("another analysis' wizard ignores the edit, and a broken item opens on step 1", {
+test_that("another analysis' wizard ignores the edit, and a broken item opens with its error", {
   state <- edit_state(roles = list(x = "no_such_column", y = "supp"))
   state$open_item(shiny::isolate(state$rv$active), first_item(state)@id)
   shiny::testServer(mod_wizard_server,
@@ -237,7 +223,6 @@ test_that("another analysis' wizard ignores the edit, and a broken item opens on
   shiny::testServer(mod_wizard_server,
                     args = list(analysis = get_analysis("tests"), state = state), {
     session$flushReact()
-    expect_equal(step(), 1L)
     expect_equal(run_state()$status, "error")
     expect_match(run_state()$message, "no_such_column")
     expect_equal(bound()$item, first_item(state)@id)
@@ -270,12 +255,12 @@ test_that("project view: reorder items and chapters, edit notes", {
 
     # edit a note: the editor appears, empty text is refused, cancel keeps the text
     session$setInputs(note_edit = ids[[1]])
-    expect_match(paste(output$items$html, collapse = ""), "note_edit_text", fixed = TRUE)
+    expect_match(items_html(output, state), "note_edit_text", fixed = TRUE)
     session$setInputs(note_edit_text = "  ", note_save = 1)
     expect_equal(texts(), c("second", "first"))
     session$setInputs(note_edit_text = "changed", note_cancel = 1)
     expect_equal(texts(), c("second", "first"))
-    expect_no_match(paste(output$items$html, collapse = ""), "note_edit_text", fixed = TRUE)
+    expect_no_match(items_html(output, state), "note_edit_text", fixed = TRUE)
 
     session$setInputs(note_edit = ids[[1]])
     session$setInputs(note_edit_text = "  rewritten \n text ", note_save = 2)
@@ -297,11 +282,11 @@ test_that("project view: the Move to menu lists other chapters and moves the ite
   c1 <- shiny::isolate(state$rv$active)
   state$update(function(p) project_add_item(p, c1, Item("note", text = "movable")))
   shiny::testServer(mod_project_server, args = list(state = state), {
-    expect_no_match(paste(output$items$html, collapse = ""), "Move to", fixed = TRUE)  # one chapter only
+    expect_no_match(items_html(output, state), "Move to", fixed = TRUE)  # one chapter only
     state$update(function(p) project_add_chapter(p, "Second"))
     session$flushReact()
     c2 <- state$rv$project@chapters[[2]]@id
-    html <- paste(output$items$html, collapse = "")
+    html <- items_html(output, state)
     expect_match(html, "Move to", fixed = TRUE)
     expect_match(html, "Second", fixed = TRUE)
     iid <- state$rv$project@chapters[[1]]@items[[1]]@id
@@ -311,5 +296,31 @@ test_that("project view: the Move to menu lists other chapters and moves the ite
     session$setInputs(item_to_chapter = paste0(iid, "|c99"))          # unknown target: ignored
     session$setInputs(item_to_chapter = "garbage")
     expect_length(project_get_chapter(state$rv$project, c2)@items, 1L)
+  })
+})
+
+test_that("project view: every item has its own card and plots, and editing one leaves the others alone", {
+  state <- tg_state()
+  c1 <- shiny::isolate(state$rv$active)
+  state$update(function(p) project_add_item(p, c1, Item("analysis", "descriptives",
+    roles = list(vars = "len"), opts = list(stats = "mean", digits = 2))))
+  state$update(function(p) project_add_item(p, c1, Item("note", text = "first")))
+  shiny::testServer(mod_project_server, args = list(state = state), {
+    session$flushReact()
+    ids <- vapply(project_get_chapter(shiny::isolate(state$project()), c1)@items,
+                  function(it) it@id, character(1))
+    card <- function(i) paste(output[[paste0("card_", ids[[i]])]]$html, collapse = "")
+    before <- card(1)
+    expect_match(before, "Descriptive statistics")
+    expect_false(is.null(output[[paste0(ids[[1]], "_plot_1")]]))   # plots exist once per item
+
+    state$update(function(p) project_update_item(p, c1, ids[[2]], text = "changed"))
+    session$flushReact()
+    expect_identical(card(1), before)            # the analysis card is untouched
+    expect_match(card(2), "changed")
+
+    state$update(function(p) project_remove_item(p, c1, ids[[2]]))
+    session$flushReact()
+    expect_match(items_html(output, state), "Descriptive statistics")
   })
 })

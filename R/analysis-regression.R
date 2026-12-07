@@ -1,11 +1,17 @@
 # ==== Correlation & regression: module spec ====
 
+#' The `Analysis` spec for correlation and regression: roles, options UI, plot options and `run`.
+#'
+#' @return An `Analysis` object (listed in `analysis_registry()`).
+#' @noRd
 analysis_regression <- function() {
   Analysis(
     id = "regression",
     title = "Correlation & regression",
     description = "Explore relationships: correlation matrices, or a linear regression with coefficients, model fit and diagnostics.",
     icon = "trend",
+    categories = "relate",
+    keywords = c("correlation", "linear model", "predict", "coefficients", "r-squared"),
     roles = list(
       RoleSpec("response", "Response (Y)", "numeric", required = FALSE,
                hint = "Optional: add for regression, leave empty for correlation only"),
@@ -29,6 +35,13 @@ analysis_regression <- function() {
   )
 }
 
+#' Run correlation and regression and wrap the engine output as an `AnalysisResult`.
+#'
+#' @param data Data frame to analyse.
+#' @param roles Named list of the variables in each role.
+#' @param opts Named list of options.
+#' @return An `AnalysisResult`.
+#' @noRd
 run_regression <- function(data, roles, opts) {
   conf <- opt_num(opts, "conf", 0.95)
   response <- role_vars(roles, "response")
@@ -55,6 +68,11 @@ run_regression <- function(data, roles, opts) {
     payload = list(res = res), methods = methods_regression(res, conf))
 }
 
+#' Sentences for the "Methods text" describing a correlation, built from the fitted result.
+#'
+#' @param res The engine result.
+#' @return Character vector of sentences (`AnalysisResult@methods`).
+#' @noRd
 methods_correlation <- function(res, conf) {
   vars <- colnames(res$matrix)
   name <- c(pearson = "Pearson's product-moment", spearman = "Spearman's rank",
@@ -68,6 +86,11 @@ methods_correlation <- function(res, conf) {
     methods_alpha(1 - conf))
 }
 
+#' Sentences for the "Methods text" describing a regression, built from the fitted result.
+#'
+#' @param res The engine result.
+#' @return Character vector of sentences (`AnalysisResult@methods`).
+#' @noRd
 methods_regression <- function(res, conf) {
   d <- res$data
   preds <- res$predictors

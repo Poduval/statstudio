@@ -1,6 +1,6 @@
 # ==== Extension contract ====
 # An analysis is declared once as an `Analysis` object (see analysis_registry()
-# in studio-registry.R). The hub, the landing page and the generic wizard
+# in studio-registry.R). The analysis picker, the landing page and the generic wizard
 # (mod-wizard-*.R) are all generated from that declaration.
 
 #' Role slot specification (internal)
@@ -73,8 +73,13 @@ AnalysisResult <- new_class(
 #' Analysis specification (internal)
 #'
 #' @param id Kebab-case id, also used in input ids and the view name.
-#' @param title,description,icon Hub card metadata (`icon` is a name known to
+#' @param title,description,icon Picker row metadata (`icon` is a name known to
 #'   `studio_icon()`).
+#' @param categories Ids from `analysis_categories()` (what the user wants to
+#'   know) the analysis is listed under in the picker; several are allowed.
+#'   Empty means it only shows under "All".
+#' @param keywords Extra search terms for the picker (method names, synonyms),
+#'   e.g. `c("t-test", "chi-square", "normality")`.
 #' @param roles List of `RoleSpec` objects.
 #' @param options_ui `function(opt)` returning the options step UI. Use
 #'   `opt("name")` for every input id; values arrive as `opts$name`.
@@ -109,24 +114,30 @@ Analysis <- new_class(
     run = class_function,
     script = class_function,
     info = class_list,
-    method_help = class_function
+    method_help = class_function,
+    categories = class_character,
+    keywords = class_character
   ),
   constructor = function(id, title, description, icon = "chart", roles,
                          options_ui = function(opt) NULL,
                          plot_options_ui = function(popt) NULL, run,
                          script = function(df, name, id, roles, opts) NULL,
                          info = list(),
-                         method_help = function(opts, roles) list()) {
+                         method_help = function(opts, roles) list(),
+                         categories = character(), keywords = character()) {
     new_object(S7_object(), id = id, title = title, description = description,
                icon = icon, roles = roles, options_ui = options_ui,
                plot_options_ui = plot_options_ui, run = run, script = script,
-               info = info, method_help = method_help)
+               info = info, method_help = method_help,
+               categories = categories, keywords = keywords)
   },
   validator = function(self) {
     if (length(self@id) != 1L || !grepl("^[a-z][a-z0-9-]*$", self@id)) {
       "@id must be a kebab-case string"
     } else if (!all(vapply(self@roles, S7::S7_inherits, logical(1), RoleSpec))) {
       "@roles must all be RoleSpec objects"
+    } else if (!all(self@categories %in% names(analysis_categories()))) {
+      sprintf("@categories must be among: %s", paste(names(analysis_categories()), collapse = ", "))
     }
   }
 )

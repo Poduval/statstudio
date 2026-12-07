@@ -13,6 +13,10 @@ test_that("the registry satisfies the extension contract", {
     expect_false(anyDuplicated(role_names) > 0, info = a@id)
     expect_true(all(vapply(a@roles, S7::S7_inherits, logical(1), RoleSpec)))
     expect_named(formals(a@run), c("data", "roles", "opts"))
+    # the picker lists it under known goals and finds it by method name
+    expect_true(length(a@categories) >= 1L, info = a@id)
+    expect_true(all(a@categories %in% names(analysis_categories())), info = a@id)
+    expect_type(a@keywords, "character")
     # option UIs build and use the id builders they are given
     ui <- a@options_ui(function(n) paste0("opt_", n))
     expect_true(is.null(ui) || inherits(ui, c("shiny.tag", "shiny.tag.list")))
@@ -75,4 +79,9 @@ test_that("every analysis has info content and the wizard shows an info popup", 
   no_info <- Analysis("x", "X", "x", roles = list(), run = function(data, roles, opts) NULL)
   expect_null(analysis_info_button(no_info, "i"))
   expect_null(analysis_info_dialog(no_info, "i"))
+})
+
+test_that("Analysis rejects unknown categories", {
+  expect_error(Analysis(id = "ok", title = "t", description = "d", roles = list(), run = identity,
+                        categories = "nonsense"), "categories")
 })

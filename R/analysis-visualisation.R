@@ -1,11 +1,17 @@
 # ==== Visualisation: module spec ====
 
+#' The `Analysis` spec for visualisation: roles, options UI, plot options and `run`.
+#'
+#' @return An `Analysis` object (listed in `analysis_registry()`).
+#' @noRd
 analysis_visualisation <- function() {
   Analysis(
     id = "visualisation",
     title = "Visualisation",
     description = "Draw your data as scatter, line, bar, pie or box plots, with no test or model involved.",
     icon = "chart",
+    categories = "visualise",
+    keywords = c("scatter", "line", "bar", "pie", "plot", "chart", "graph"),
     roles = list(
       RoleSpec("x", "X variable", "any", hint = "Numeric for scatter and line plots, categorical for bar and pie charts"),
       RoleSpec("y", "Y variable", "any", required = FALSE,
@@ -36,6 +42,13 @@ analysis_visualisation <- function() {
   )
 }
 
+#' Run visualisation and wrap the engine output as an `AnalysisResult`.
+#'
+#' @param data Data frame to analyse.
+#' @param roles Named list of the variables in each role.
+#' @param opts Named list of options.
+#' @return An `AnalysisResult`.
+#' @noRd
 run_visualisation <- function(data, roles, opts) {
   type <- opt_chr(opts, "type", "scatter")
   res <- calc_visualisation(data, type, role_vars(roles, "x"), role_vars(roles, "y"),
@@ -52,6 +65,11 @@ run_visualisation <- function(data, roles, opts) {
     methods = methods_visualisation(res))
 }
 
+#' Sentences for the "Methods text" describing a chart, built from the fitted result.
+#'
+#' @param res The engine result.
+#' @return Character vector of sentences (`AnalysisResult@methods`).
+#' @noRd
 methods_visualisation <- function(res) {
   what <- switch(res$type,
     scatter = sprintf("A scatter plot of %s against %s was drawn", res$ylab, res$xlab),

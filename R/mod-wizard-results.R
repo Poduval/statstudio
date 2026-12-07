@@ -1,4 +1,4 @@
-# ==== Generic wizard: results step ====
+# ==== Generic wizard: preview of the results ====
 # Pure UI + output registration for an `AnalysisResult`; called by
 # mod_wizard_server().
 
@@ -32,30 +32,23 @@ wizard_register_outputs <- function(output, analysis, res, popts, prefix = "") {
   })
 }
 
-#' Results step UI for a run state (`idle`, `error` or `ok`).
+#' Preview UI for a run state (`idle`, `error` or `ok`).
 #' @param st List with `status` plus `result` or `message`.
 #' @param ns Module namespace function.
 #' @noRd
 wizard_results_ui <- function(st, ns) {
   if (st$status == "idle") {
-    return(empty_state("chart", "Nothing to show yet", "Finish the previous steps to see results."))
+    return(empty_state("chart", "Nothing to show yet", "Assign the variables, then press Preview."))
   }
   if (st$status == "error") {
-    return(tagList(
-      div(class = "callout callout-error", role = "alert", studio_icon("alert", 18),
-          div(strong("The analysis could not be run."), p(st$message))),
-      tags$button(type = "button", class = "btn btn-secondary", `data-set-input` = ns("step_go"),
-                  `data-value` = "1", studio_icon("left", 16), "Edit variables")))
+    return(div(class = "callout callout-error", role = "alert", studio_icon("alert", 18),
+               div(strong("The analysis could not be run."), p(st$message))))
   }
   div(class = "results",
     div(class = "results-head", h2("Results"),
         div(class = "results-actions",
-            tags$button(type = "button", class = "btn btn-secondary", `data-set-input` = ns("step_go"),
-                        `data-value` = "3", "Plot options"),
-            tags$button(type = "button", class = "btn btn-primary", `data-set-input` = "studio_nav",
-                        `data-value` = "project", "Back to analyses", studio_icon("right", 16)))),
-    div(class = "callout callout-info", studio_icon("check", 18),
-        p("Added to your project. Going back and running again updates the same item.")),
+            tags$button(type = "button", class = "btn btn-secondary", `data-open-details` = ns("plot_options"),
+                        "Plot options"))),
     result_body_ui(st$result, ns))
 }
 
@@ -67,7 +60,7 @@ wizard_results_ui <- function(st, ns) {
 result_body_ui <- function(res, ns, prefix = "") {
   plot_names <- names(res@plots)
   tab_ids <- c("Summary", plot_names)
-  div(class = "tabset",
+  div(class = "tabset", `data-key` = if (nzchar(prefix)) prefix,
     div(class = "tab-bar", role = "tablist",
         lapply(seq_along(tab_ids), function(i) {
           tags$button(type = "button", role = "tab", class = if (i == 1) "tab-btn is-active" else "tab-btn",
@@ -78,6 +71,7 @@ result_body_ui <- function(res, ns, prefix = "") {
       lapply(res@notes, function(n) div(class = "callout callout-warn", studio_icon("alert", 18), p(n))),
       if (length(res@methods)) tags$details(class = "methods-text",
         tags$summary("Methods text (to copy into your report)"),
+        p(class = "muted", "Written from what was actually run (test, options, sample size, significance level). The exported report collects it in its methods section."),
         p(paste(res@methods, collapse = " "))),
       lapply(seq_along(res@tables), function(i) {
         studio_card(

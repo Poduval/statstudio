@@ -1,5 +1,11 @@
 # ==== Landing page: server ====
 
+#' Server of the landing module.
+#'
+#' @param id Module id.
+#' @param state The shared `studio_state()`.
+#' @return Called for its side effects.
+#' @noRd
 mod_landing_server <- function(id, state) {
   moduleServer(id, function(input, output, session) {
     observeEvent(input$project_file, {
@@ -114,11 +120,12 @@ mod_landing_server <- function(id, state) {
   })
 }
 
-# Open a project of the workspace and go to its analyses.
-open_workspace_project <- function(session, state, id) {
+# Open a project of the workspace and go to `view` (its analyses by default).
+# `quiet` skips the error toast, for opening the last project on a page reload.
+open_workspace_project <- function(session, state, id, view = "project", quiet = FALSE) {
   p <- withCallingHandlers(
     tryCatch(workspace_load(id), error = function(e) {
-      studio_toast(session, conditionMessage(e), "error")
+      if (!quiet) studio_toast(session, conditionMessage(e), "error")
       NULL
     }),
     warning = function(w) {
@@ -127,8 +134,8 @@ open_workspace_project <- function(session, state, id) {
     })
   req(p)
   if (identical(id, isolate(state$rv$project_id)) && state$has_data()) {
-    state$go("project")   # already open: keep the unsaved view state
+    state$go(view)   # already open: keep the unsaved view state
   } else {
-    state$set_project(p, view = "project", id = id)
+    state$set_project(p, view = view, id = id)
   }
 }

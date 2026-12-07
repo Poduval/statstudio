@@ -17,7 +17,9 @@ studio_app <- function() {
     ui = studio_ui(),
     server = studio_server,
     onStart = function() {
-      old <- options(shiny.maxRequestSize = 50 * 1024^2)
+      mb <- getOption("statstudio.max_upload_mb", 50)
+      if (!is.numeric(mb) || length(mb) != 1L || is.na(mb) || mb <= 0) mb <- 50
+      old <- options(shiny.maxRequestSize = mb * 1024^2)
       onStop(function() options(old))
     }
   )

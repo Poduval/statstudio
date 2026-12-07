@@ -134,9 +134,9 @@ test_that("the dashboard shows totals and a searchable table", {
   state <- studio_state()
   testServer(mod_landing_server, args = list(state = state), {
     session$setInputs(query = "", sort = "name")
-    stats <- as.character(output$stats$html)
-    expect_match(stats, "Projects")
-    expect_match(stats, "Saved analysis")
+    stats <- html_text(output$stats$html)
+    expect_match(stats, "2 projects")
+    expect_match(stats, "1 analysis")
     html <- as.character(output$projects$html)
     expect_match(html, "project-table")
     expect_lt(regexpr("Cars", html), regexpr("Flowers", html))
@@ -144,7 +144,7 @@ test_that("the dashboard shows totals and a searchable table", {
     session$setInputs(query = "flow")
     html <- as.character(output$projects$html)
     expect_false(grepl("Cars", html))
-    expect_match(as.character(output$stats$html), "Projects")   # totals ignore the search
+    expect_match(html_text(output$stats$html), "2 projects")   # totals ignore the search
 
     session$setInputs(query = "nothing like this")
     expect_match(as.character(output$projects$html), "No project matches")

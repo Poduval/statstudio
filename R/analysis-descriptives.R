@@ -1,11 +1,17 @@
 # ==== Descriptives: module spec ====
 
+#' The `Analysis` spec for descriptive statistics: roles, options UI, plot options and `run`.
+#'
+#' @return An `Analysis` object (listed in `analysis_registry()`).
+#' @noRd
 analysis_descriptives <- function() {
   Analysis(
     id = "descriptives",
     title = "Descriptive statistics",
     description = "Summarise variables with means, spread, quartiles and frequency tables, with histograms, boxplots and bar charts.",
     icon = "summary",
+    categories = c("describe", "visualise"),
+    keywords = c("mean", "median", "standard deviation", "frequency", "histogram", "boxplot", "summary", "quartiles"),
     roles = list(
       RoleSpec("vars", "Variables", "any", multiple = TRUE,
                hint = "Numeric variables get statistics, categorical ones frequency tables"),
@@ -33,6 +39,13 @@ analysis_descriptives <- function() {
   )
 }
 
+#' Run descriptive statistics and wrap the engine output as an `AnalysisResult`.
+#'
+#' @param data Data frame to analyse.
+#' @param roles Named list of the variables in each role.
+#' @param opts Named list of options.
+#' @return An `AnalysisResult`.
+#' @noRd
 run_descriptives <- function(data, roles, opts) {
   vars <- role_vars(roles, "vars")
   group <- role_vars(roles, "group")
@@ -65,6 +78,11 @@ run_descriptives <- function(data, roles, opts) {
   )
 }
 
+#' Sentences for the "Methods text" describing descriptive statistics, built from the fitted result.
+#'
+#' @param res The engine result.
+#' @return Character vector of sentences (`AnalysisResult@methods`).
+#' @noRd
 methods_descriptives <- function(res, stats, group) {
   out <- character()
   by <- if (length(group)) sprintf(" separately for each level of %s", group) else ""

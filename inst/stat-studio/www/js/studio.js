@@ -75,24 +75,142 @@
     syncThemeIcon();
   });
 
-  // Result tabs (pure CSS/JS, no Bootstrap)
+  // Result tabs (pure CSS/JS, no Bootstrap). A tabset with data-key (one per
+  // project item) remembers its tab, so redrawing the card keeps the tab.
+  var tabMemory = {};
+  function showTab(set, id) {
+    set.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-tab") === id); });
+    set.querySelectorAll(".tab-panel").forEach(function (p) {
+      p.classList.toggle("is-active", p.getAttribute("data-tab") === id);
+    });
+  }
   document.addEventListener("click", function (e) {
     var btn = e.target.closest(".tab-btn");
     if (!btn) return;
     var set = btn.closest(".tabset");
     var id = btn.getAttribute("data-tab");
-    set.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
-    set.querySelectorAll(".tab-panel").forEach(function (p) {
-      p.classList.toggle("is-active", p.getAttribute("data-tab") === id);
-    });
+    showTab(set, id);
+    if (set.getAttribute("data-key")) tabMemory[set.getAttribute("data-key")] = id;
     S.refresh();
   });
+  function restoreTabs(root) {
+    var sets = root.matches && root.matches(".tabset[data-key]") ? [root] : [];
+    if (root.querySelectorAll) sets = sets.concat(Array.prototype.slice.call(root.querySelectorAll(".tabset[data-key]")));
+    var changed = false;
+    sets.forEach(function (set) {
+      var id = tabMemory[set.getAttribute("data-key")];
+      if (id && set.querySelector('.tab-btn[data-tab="' + id + '"]')) { showTab(set, id); changed = true; }
+    });
+    if (changed) S.refresh();
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var host = document.querySelector(".project .items");
+    if (!host || !window.MutationObserver) return;
+    new MutationObserver(function (records) {
+      records.forEach(function (r) {
+        r.addedNodes.forEach(function (n) { if (n.nodeType === 1) restoreTabs(n); });
+      });
+    }).observe(host, { childList: true, subtree: true });
+  });
+
+  // ---- Busy indicator ------------------------------------------------------
+  // Shiny announces shiny:busy / shiny:idle. Only a wait longer than 0.4 s is
+  // shown, so quick clicks cause no flicker; running an analysis says so.
+  var busyTimer = null;
+  var busyText = "Working\u2026";
+  function showBusy(on) {
+    var root = document.querySelector(".studio-root");
+    var label = document.querySelector(".busy-label");
+    if (!root || !label) return;
+    if (on) label.textContent = busyText;
+    root.classList.toggle("is-busy", on);
+    if (!on) busyText = "Working\u2026";
+  }
+  // Preview / Save to project of a wizard run the analysis
+  document.addEventListener("click", function (e) {
+    if (e.target.closest('.wizard button[id$="-preview"], .wizard button[id$="-save"]')) busyText = "Running the analysis\u2026";
+  }, true);
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!window.jQuery) return;
+    var $d = window.jQuery(document);
+    $d.on("shiny:busy", function () {
+      clearTimeout(busyTimer);
+      busyTimer = setTimeout(function () { showBusy(true); }, 400);
+    });
+    $d.on("shiny:idle shiny:disconnected", function () {
+      clearTimeout(busyTimer);
+      showBusy(false);
+    });
+  });
+
+  // ---- URL and history -----------------------------------------------------
+  // The address shows the current view (#/project). The server still decides
+  // which view is shown (studio.js only asks); back/forward ask again, and the
+  // address is corrected when the server refuses.
+  var current = "landing";
+  var titles = { landing: "Home", "new": "New project", datasets: "Data library", dataset: "Data set",
+                 overview: "Data", project: "Analyses", report: "Report" };
+  var projectViews = ["overview", "project", "report"];
+
+  function hashView() {
+    var m = /^#\/?([a-z0-9-]+)$/.exec(window.location.hash || "");
+    return m ? m[1] : "landing";
+  }
+
+  function isProjectView(v) { return projectViews.indexOf(v) !== -1 || v.indexOf("wiz-") === 0; }
+
+  function setTitle(view) {
+    var el = document.querySelector('.view[data-view="' + view + '"] .wiz-title h1');
+    var label = el ? el.firstChild.textContent.trim() : (titles[view] || "");
+    document.title = label ? label + " \u00b7 STATS Studio" : "STATS Studio";
+  }
+
+  // push an entry when the server moved to a new view (not for back/forward)
+  function syncUrl(view) {
+    if (!(window.history && history.pushState)) return;
+    if (history.state && history.state.view === view) return;
+    history.pushState({ view: view }, "", "#/" + view);
+  }
+
+  // after asking for `want`, make the address match what is really shown
+  function verifyUrl(want, delay) {
+    setTimeout(function () {
+      if (current !== want && history.replaceState) history.replaceState({ view: current }, "", "#/" + current);
+    }, delay);
+  }
+
+  window.addEventListener("popstate", function (e) {
+    var want = (e.state && e.state.view) || hashView();
+    if (want === current) return;
+    S.setInput("studio_nav", want);
+    verifyUrl(want, 800);
+  });
+
+  function whenConnected(fn) {
+    var app = window.Shiny && Shiny.shinyapp;
+    if (app && app.isConnected && app.isConnected()) { fn(); return; }
+    if (window.jQuery) window.jQuery(document).one("shiny:connected", fn);
+    else document.addEventListener("shiny:connected", fn, { once: true });
+  }
+
+  // a reload on #/report etc.: ask for the project that was open (see studio:project)
+  function restoreFromUrl(want) {
+    if (want === "landing") return;
+    if (want === "new" || want === "datasets") { S.setInput("studio_nav", want); return; }
+    if (!isProjectView(want)) return;
+    var id = null;
+    try { id = localStorage.getItem("studio-last-project"); } catch (err) {}
+    if (id) S.setInput("studio_resume", { id: id, view: want });
+    verifyUrl(want, 2500);
+  }
 
   function showView(view) {
+    current = view;
+    setTitle(view);
     document.querySelectorAll(".view").forEach(function (v) {
       v.classList.toggle("is-active", v.getAttribute("data-view") === view);
     });
-    var analyses = view === "project" || view === "hub" || view.indexOf("wiz-") === 0;
+    var analyses = view === "project" || view.indexOf("wiz-") === 0;
     var inProject = analyses || view === "overview" || view === "report";
     var root = document.querySelector(".studio-root");
     if (root) root.setAttribute("data-section", inProject ? "project" : "app");
@@ -158,7 +276,10 @@
 
   function register() {
     Shiny.addCustomMessageHandler("studio:code", function (m) { S.showCode(m.title, m.code); });
-    Shiny.addCustomMessageHandler("studio:view", function (m) { showView(m.view); });
+    Shiny.addCustomMessageHandler("studio:view", function (m) { showView(m.view); syncUrl(m.view); });
+    Shiny.addCustomMessageHandler("studio:project", function (m) {
+      try { if (m.id) localStorage.setItem("studio-last-project", m.id); } catch (err) {}
+    });
     Shiny.addCustomMessageHandler("studio:reset", function (_m) {
       document.dispatchEvent(new CustomEvent("studio:reset"));
     });
@@ -167,8 +288,11 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     syncThemeIcon();
+    var wanted = hashView();
     showView("landing");
+    if (window.history && history.replaceState) history.replaceState({ view: "landing" }, "", "#/landing");
     if (window.Shiny && Shiny.addCustomMessageHandler) register();
     else document.addEventListener("shiny:connected", register, { once: true });
+    whenConnected(function () { restoreFromUrl(wanted); });
   });
 })();

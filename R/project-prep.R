@@ -37,26 +37,65 @@ PrepStep <- new_class(
   }
 )
 
+#' Build a `filter` step from a structured row filter.
+#' @param filter A `Filter` object.
+#' @return A `PrepStep`.
+#' @noRd
 prep_filter <- function(filter) PrepStep("filter", params = filter_to_list(filter))
+#' Build a `columns` step that keeps or drops columns.
+#' @param columns Column names.
+#' @param mode `"keep"` or `"drop"`.
+#' @return A `PrepStep`.
+#' @noRd
 prep_columns <- function(columns, mode = "keep") {
   PrepStep("columns", params = list(mode = mode, columns = as.character(columns)))
 }
+#' Build a `compute` step: `output = left <op> right`.
+#' @param output,left Column names (new and source).
+#' @param op One of `.compute_ops`.
+#' @param right A column name, or a number when `right_is_column` is `FALSE`.
+#' @return A `PrepStep`.
+#' @noRd
 prep_compute <- function(output, left, op, right, right_is_column = TRUE) {
   PrepStep("compute", output, list(left = left, op = op, right = right,
                                    right_is_column = right_is_column))
 }
+#' Build a `transform` step on one numeric column.
+#' @param output,column Column names (new and source).
+#' @param fn A name of `.transform_fns`.
+#' @param digits Decimals, used by `"round"` only.
+#' @return A `PrepStep`.
+#' @noRd
 prep_transform <- function(output, column, fn, digits = 2L) {
   PrepStep("transform", output, list(column = column, fn = fn, digits = digits))
 }
+#' Build a `bin` step that groups a number into categories.
+#' @param output,column Column names (new and source).
+#' @param method A name of `.bin_methods`.
+#' @param n Number of groups (`width`, `quantile`).
+#' @param breaks Cut points (`breaks`).
+#' @return A `PrepStep`.
+#' @noRd
 prep_bin <- function(output, column, method = "width", n = 3L, breaks = numeric()) {
   PrepStep("bin", output, list(column = column, method = method, n = n, breaks = breaks))
 }
+#' Build a `merge` step that combines categories into one.
+#' @param output,column Column names (new and source).
+#' @param from Categories to merge.
+#' @param to Name of the merged category.
+#' @return A `PrepStep`.
+#' @noRd
 prep_merge <- function(output, column, from, to) {
   PrepStep("merge", output, list(column = column, from = from, to = to))
 }
 
 # ---- the calculations (the script export mirrors each one) -----------------
 
+#' Apply a transformation to a numeric vector; non-finite results become `NA`.
+#' @param x Numeric vector.
+#' @param fn,digits See `prep_transform()`.
+#' @return Numeric vector.
+#' @noRd
 prep_transform_values <- function(x, fn, digits = 2L) {
   out <- suppressWarnings(switch(fn,
     log = log(x), log10 = log10(x), sqrt = sqrt(x), square = x^2, abs = abs(x),
@@ -68,12 +107,20 @@ prep_transform_values <- function(x, fn, digits = 2L) {
   out
 }
 
+#' Combine two numeric vectors with `op`; non-finite results become `NA`.
+#' @return Numeric vector.
+#' @noRd
 prep_compute_values <- function(a, op, b) {
   out <- switch(op, "+" = a + b, "-" = a - b, "*" = a * b, "/" = a / b)
   out[!is.finite(out)] <- NA_real_
   out
 }
 
+#' Cut a numeric vector into a factor of groups.
+#' @param x Numeric vector.
+#' @param method,n,breaks See `prep_bin()`.
+#' @return Factor.
+#' @noRd
 prep_bin_values <- function(x, method, n = 3L, breaks = numeric()) {
   br <- switch(method,
     width = n,
@@ -83,6 +130,9 @@ prep_bin_values <- function(x, method, n = 3L, breaks = numeric()) {
   cut(x, breaks = br, include.lowest = TRUE, dig.lab = 4L)
 }
 
+#' Replace the categories `from` by `to` in a factor.
+#' @return Factor with the merged level.
+#' @noRd
 prep_merge_values <- function(x, from, to) {
   v <- as.character(x)
   lv <- levels(x)
@@ -92,6 +142,8 @@ prep_merge_values <- function(x, from, to) {
 
 # ---- checking and applying -------------------------------------------------
 
+#' Is `col` a numeric (not factor) column of `df`?
+#' @noRd
 is_num_col <- function(df, col) col %in% names(df) && is.numeric(df[[col]]) && !is.factor(df[[col]])
 
 #' Problems that stop a step from running on `df` (`character(0)` = fine).
@@ -280,17 +332,31 @@ prep_check_add <- function(project, step) {
 
 # ---- plain-list form for saving and hashing --------------------------------
 
+#' Turn steps into plain lists for saving and hashing.
+#' @param steps List of `PrepStep`.
+#' @return List of `list(type, output, params)`.
+#' @noRd
 steps_to_list <- function(steps) {
   lapply(steps, function(s) list(type = s@type, output = s@output, params = s@params))
 }
 
 # ---- edits (each returns the modified project) -----------------------------
 
+#' Append a data preparation step.
+#' @param project A `Project`.
+#' @param step A `PrepStep`.
+#' @return The modified project.
+#' @noRd
 project_add_step <- function(project, step) {
   project@steps <- c(project@steps, list(step))
   project
 }
 
+#' Remove the step at position `index`.
+#' @param project A `Project`.
+#' @param index Step position (1-based).
+#' @return The modified project.
+#' @noRd
 project_remove_step <- function(project, index) {
   if (index < 1L || index > length(project@steps)) stop("No such step.", call. = FALSE)
   project@steps <- project@steps[-index]
@@ -299,7 +365,9 @@ project_remove_step <- function(project, index) {
 
 # ---- script export ---------------------------------------------------------
 
-# Code of one calculation `r` from `x`, mirroring prep_transform_values().
+#' R code of one transformation of `x` (mirrors `prep_transform_values()`).
+#' @return One string.
+#' @noRd
 script_transform_expr <- function(fn, digits) {
   switch(fn,
     log = "log(x)", log10 = "log10(x)", sqrt = "sqrt(x)", square = "x^2", abs = "abs(x)",
@@ -361,18 +429,23 @@ script_prep_lines <- function(project) {
   if (!length(project@steps)) return(character())
   out <- c("## ---- Data preparation ----------------------------------------------------",
            "# Steps added in STATS Studio. They run before every analysis below.")
-  applied <- FALSE
+  # collected in an environment, so the visitor needs no `<<-`
+  acc <- new.env(parent = emptyenv())
+  acc$lines <- character()
+  acc$applied <- FALSE
   visit <- function(i, step, df, problems) {
-    out <<- c(out, "")
+    acc$lines <- c(acc$lines, "")
     if (length(problems)) {
-      out <<- c(out, script_comment(sprintf("Step %d skipped (%s): %s", i, describe_step(step), problems[[1L]])))
+      acc$lines <- c(acc$lines, script_comment(
+        sprintf("Step %d skipped (%s): %s", i, describe_step(step), problems[[1L]])))
     } else {
-      applied <<- TRUE
-      out <<- c(out, sprintf("# Step %d", i), script_step_lines(step, df))
+      acc$applied <- TRUE
+      acc$lines <- c(acc$lines, sprintf("# Step %d", i), script_step_lines(step, df))
     }
   }
   prep <- apply_steps(apply_types(project@data, project@overrides), project@steps, visit)
-  if (applied) {
+  out <- c(out, acc$lines)
+  if (acc$applied) {
     out <- c(out, "", "# Drop unused category levels",
              "data[] <- lapply(data, function(x) if (is.factor(x)) droplevels(x) else x)")
   }

@@ -20,6 +20,37 @@ kpi_tile <- function(label, value, hint = NULL, icon = "table") {
           if (!is.null(hint)) span(class = "kpi-hint", hint)))
 }
 
+#' Small (i) button that opens a short explanation next to where it is needed.
+#'
+#' Uses the browser's popover (top layer, closes on Esc or an outside click;
+#' placement in www/js/help.js). Use it for a sentence or two; the long
+#' per-analysis texts stay in the info dialog (`analysis_info_dialog()`).
+#' @param text Character vector (one paragraph each) or tags.
+#' @param title Optional bold first line; also names the button for screen readers.
+#' @param id Element id of the popover. Derived from the text when `NULL`, so
+#'   the same tip rendered twice shares one id; pass one if two different
+#'   tips could collide.
+#' @return A `tagList` with the button and the popover.
+#' @noRd
+help_tip <- function(text, title = NULL, id = NULL) {
+  paras <- if (is.character(text)) lapply(text, function(t) span(class = "help-pop-p", t)) else list(text)
+  id <- id %||% tip_id(c(title, as.character(text)))
+  tagList(
+    tags$button(type = "button", class = "help-tip", popovertarget = id,
+                `aria-label` = paste0("More information", if (!is.null(title)) paste0(": ", title)),
+                studio_icon("info", 15)),
+    # spans, so the tip is valid inside headings and table headers
+    tags$span(id = id, class = "help-pop", popover = "auto", role = "note",
+              if (!is.null(title)) span(class = "help-pop-title", title), paras))
+}
+
+#' Stable element id for a tip: a checksum of its text.
+#' @noRd
+tip_id <- function(text) {
+  u <- utf8ToInt(paste(text, collapse = "\n"))
+  sprintf("tip-%08x", as.integer(sum(u * ((seq_along(u) %% 997L) + 1L)) %% 2147483647))
+}
+
 #' Draggable variable chip (numeric `#` or categorical `Aa` glyph).
 #' @noRd
 var_chip <- function(name, type, removable = FALSE) {
@@ -54,24 +85,11 @@ role_slot <- function(spec) {
       if (nzchar(spec@hint)) p(class = "slot-hint", spec@hint))
 }
 
-#' Wizard step indicator; JS keeps the active/done classes in sync.
+#' Friendly empty / error placeholder; `action` is an optional button.
 #' @noRd
-stepper_ui <- function(step_input, labels) {
-  tags$ol(class = "stepper", `aria-label` = "Progress",
-          lapply(seq_along(labels), function(i) {
-            tags$li(class = if (i == 1) "step is-active" else "step", `data-step` = i,
-                    tags$button(type = "button", `data-set-input` = step_input,
-                                `data-value` = i,
-                                span(class = "step-num", i),
-                                span(class = "step-label", labels[[i]])))
-          }))
-}
-
-#' Friendly empty / error placeholder.
-#' @noRd
-empty_state <- function(icon, title, text = NULL, class = NULL) {
+empty_state <- function(icon, title, text = NULL, class = NULL, action = NULL) {
   div(class = paste("empty", class), studio_icon(icon, 34), h3(title),
-      if (!is.null(text)) p(text))
+      if (!is.null(text)) p(text), action)
 }
 
 #' Format one cell of a results table.
@@ -137,7 +155,13 @@ profile_table <- function(p, toggle_input = NULL) {
   })
   div(class = "table-wrap",
       tags$table(class = "data-table profile-table",
-        tags$thead(tags$tr(tags$th("Variable"), tags$th("Type"), tags$th(class = "num", "Missing"),
+        tags$thead(tags$tr(tags$th("Variable"),
+                           tags$th("Type", if (!is.null(toggle_input)) help_tip(
+                             c("Numeric: measured quantities such as height or price (means, correlation, regression).",
+                               "Categorical: groups or labels such as species or yes/no (frequencies, group comparisons).",
+                               "A column of codes like 1, 2, 3 is often really a group: choose Treat as categorical. The change applies to every analysis."),
+                             title = "Numeric or categorical?")),
+                           tags$th(class = "num", "Missing"),
                            tags$th(class = "num", "Unique"), tags$th("Summary"),
                            if (!is.null(toggle_input)) tags$th(""))),
         tags$tbody(rows)))

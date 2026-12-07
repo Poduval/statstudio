@@ -6,12 +6,18 @@ posthoc_choices <- c(
   "Pairwise Wilcoxon (rank-based)" = "wilcox"
 )
 
+#' The `Analysis` spec for ANOVA: roles, options UI, plot options and `run`.
+#'
+#' @return An `Analysis` object (listed in `analysis_registry()`).
+#' @noRd
 analysis_anova <- function() {
   Analysis(
     id = "anova",
     title = "ANOVA",
     description = "Compare means across one or two factors with adjusted post-hoc comparisons (Tukey, Holm, Bonferroni, FDR), assumption checks and diagnostic plots.",
     icon = "bars",
+    categories = "compare",
+    keywords = c("tukey", "post-hoc", "factor", "variance", "two-way", "means"),
     roles = list(
       RoleSpec("response", "Response", "numeric", hint = "The numeric outcome to compare"),
       RoleSpec("factors", "Factors", "categorical", multiple = TRUE,
@@ -36,6 +42,13 @@ analysis_anova <- function() {
   )
 }
 
+#' Run ANOVA and wrap the engine output as an `AnalysisResult`.
+#'
+#' @param data Data frame to analyse.
+#' @param roles Named list of the variables in each role.
+#' @param opts Named list of options.
+#' @return An `AnalysisResult`.
+#' @noRd
 run_anova <- function(data, roles, opts) {
   alpha <- opt_num(opts, "alpha", 0.05)
   res <- calc_anova(data, role_vars(roles, "response"), role_vars(roles, "factors"),
@@ -86,11 +99,21 @@ anova_pvalues <- function(res) {
   stats::setNames(unname(p), sprintf("ANOVA: %s", names(p)))
 }
 
+#' Title of the post-hoc table, e.g. "Pairwise t-tests (holm)".
+#'
+#' @param res The ANOVA engine result.
+#' @return One string.
+#' @noRd
 posthoc_title <- function(res) {
   sprintf("Pairwise %s (%s)", if (res$posthoc_method == "wilcox") "Wilcoxon tests" else "t-tests",
           adjust_label(res$adjust))
 }
 
+#' Sentences for the "Methods text" describing ANOVA, built from the fitted result.
+#'
+#' @param res The engine result.
+#' @return Character vector of sentences (`AnalysisResult@methods`).
+#' @noRd
 methods_anova <- function(res) {
   nf <- length(res$factors)
   inter <- any(grepl(":", res$anova$Term, fixed = TRUE))

@@ -3,6 +3,11 @@
 # transformations, bins, merged categories, row filters, column filters) and a form to add one.
 # Steps run on the whole dataset, before any chapter filter.
 
+#' UI of the data prep module.
+#'
+#' @param id Module id.
+#' @return A `tagList`.
+#' @noRd
 mod_data_prep_ui <- function(id) {
   ns <- NS(id)
   kinds <- c("Calculate a new column" = "compute", "Transform a column" = "transform",
@@ -12,7 +17,10 @@ mod_data_prep_ui <- function(id) {
   cond <- function(kind) sprintf("input['kind'] == '%s'", kind)
   studio_card(
     class = "prep-card",
-    title = "Prepare your data",
+    title = tagList("Prepare your data",
+      help_tip(c("Prepare changes how the analyses see your data: add a calculated column, transform or group a variable, merge categories, or drop rows and columns.",
+                 "Your uploaded file is never touched. Steps run in order, before any chapter filter, and are saved with the project and in the exported R code."),
+               title = "What are preparation steps?")),
     subtitle = paste("Add columns, transform variables, and filter rows or columns. These steps run first, on every",
                      "analysis; each chapter can then narrow the rows further with its own filter."),
     uiOutput(ns("steps")),

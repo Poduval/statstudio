@@ -30,18 +30,16 @@ test_that("the wizard's method box follows the selected test", {
   })
 })
 
-test_that("notes typed on the results are saved on the item and kept on re-run", {
+test_that("notes typed in the preview are saved on the item", {
   state <- studio_state()
   state$set_data(datasets::ToothGrowth, "ToothGrowth")
   shiny::testServer(mod_wizard_server,
                     args = list(analysis = get_analysis("tests"), state = state), {
     session$setInputs(roles = list(x = list("len"), y = list("supp")), opt_test = "t2", comment = "")
-    for (i in 1:3) session$setInputs(step_go = "next")
-    text_now <- function() shiny::isolate(state$rv$project)@chapters[[1]]@items[[1]]@text
-    session$setInputs(comment = "OJ looks higher")
-    expect_equal(text_now(), "OJ looks higher")
-    session$setInputs(step_go = "back"); session$setInputs(step_go = "next")
-    expect_equal(text_now(), "OJ looks higher")
+    session$setInputs(preview = 1, comment = "OJ looks higher")
+    expect_length(shiny::isolate(state$rv$project)@chapters[[1]]@items, 0L)
+    session$setInputs(save = 1)
+    expect_equal(shiny::isolate(state$rv$project)@chapters[[1]]@items[[1]]@text, "OJ looks higher")
   })
 })
 
@@ -57,7 +55,7 @@ test_that("notes on an analysis can be edited on the project page and are export
   shiny::testServer(mod_project_server, args = list(state = state), {
     session$setInputs(note_edit = iid)
     session$setInputs(note_edit_text = "<b>My</b> reading\n`r 1 + 1`", note_save = 1)
-    expect_match(output$items$html, "Your notes", fixed = TRUE)
+    expect_match(items_html(output, state), "Your notes", fixed = TRUE)
     p <<- shiny::isolate(state$rv$project)
     session$setInputs(note_edit = iid)
     session$setInputs(note_edit_text = "", note_save = 2)

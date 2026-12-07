@@ -42,16 +42,31 @@ test_that("names and counts are worded for people", {
   expect_equal(analysis_label("from-a-newer-version"), "from-a-newer-version")
 })
 
-test_that("the totals use singular and plural labels", {
+test_that("the totals are one line with singular and plural labels", {
   one <- workspace_totals(summary_row(list(id = "a", chapters = 1L, analyses = 1L, steps = 1L,
                                            by_type = list(anova = 1L), bytes = 10)))
   html <- as.character(landing_stats(one))
-  for (label in c(">Project<", ">Saved analysis<", ">Preparation step<", ">Chapter<")) {
-    expect_match(html, label, fixed = TRUE)
-  }
+  expect_equal(lengths(regmatches(html, gregexpr('class="stat"', html, fixed = TRUE))), 4L)
+  expect_match(html_text(html), "^1 project 0 rows of data .* 1 analysis 1 chapter$")
+  expect_match(html, get_analysis("anova")@title, fixed = TRUE)   # the types are in the tooltip
   none <- as.character(landing_stats(workspace_totals(workspace_list(NULL))))
-  expect_match(none, ">Projects<", fixed = TRUE)
-  expect_match(none, "None saved yet", fixed = TRUE)
+  expect_match(html_text(none), "^0 projects 0 rows .* 0 analyses 0 chapters$")
+  expect_match(none, "No analyses saved yet", fixed = TRUE)
+})
+
+test_that("the project row has Open and Export; the folder download lives in the Export menu", {
+  d <- summary_row(list(id = "row-aaaaaaaa", name = "Row"))
+  html <- as.character(landing_project_table(d, shiny::NS("landing")))
+  expect_match(html, "landing-folder_row-aaaaaaaa", fixed = TRUE)
+  expect_match(html, "Project folder", fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr("btn-secondary btn-sm", html, fixed = TRUE))), 1L)  # Export only
+})
+
+test_that("the introduction is open for new users and folded away once there are projects", {
+  html <- as.character(mod_landing_ui("landing"))
+  expect_equal(lengths(regmatches(html, gregexpr("landing-more", html, fixed = TRUE))), 2L)
+  expect_match(html, "<details class=\"landing-more\" open>", fixed = TRUE)
+  expect_match(html, "<details class=\"landing-more\">", fixed = TRUE)
 })
 
 test_that("only a project that is not open can be deleted from its row", {
@@ -91,7 +106,7 @@ test_that("with the workspace off the open project is still counted", {
   state <- studio_state()
   state$set_data(datasets::ToothGrowth, "ToothGrowth", name = "Teeth")
   shiny::testServer(mod_landing_server, args = list(state = state), {
-    expect_match(as.character(output$stats$html), "60 rows")
+    expect_match(html_text(output$stats$html), "60 rows")
     expect_match(as.character(output$projects$html), "Teeth")
   })
 })
@@ -103,14 +118,14 @@ test_that("deleting updates the totals, and the open project is refused", {
   workspace_save(dash_project("Drop", c("tests", "tests"), notes = 1L), "drop-aaaaaaaa", dir)
   state <- studio_state()
   shiny::testServer(mod_landing_server, args = list(state = state), {
-    expect_match(as.character(output$stats$html), "300 rows")
+    expect_match(html_text(output$stats$html), "300 rows")
     session$setInputs(open_project = "keep-aaaaaaaa")
     session$setInputs(delete_project = "keep-aaaaaaaa")
     expect_equal(nrow(workspace_list(dir)), 2L)
 
     session$setInputs(delete_project = "drop-aaaaaaaa")
     expect_equal(workspace_list(dir)$id, "keep-aaaaaaaa")
-    stats <- as.character(output$stats$html)
+    stats <- html_text(output$stats$html)
     expect_match(stats, "150 rows")
     expect_false(grepl(get_analysis("tests")@title, stats, fixed = TRUE))
   })

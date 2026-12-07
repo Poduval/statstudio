@@ -1,11 +1,17 @@
 # ==== Clustering: module spec ====
 
+#' The `Analysis` spec for k-means clustering: roles, options UI, plot options and `run`.
+#'
+#' @return An `Analysis` object (listed in `analysis_registry()`).
+#' @noRd
 analysis_clustering <- function() {
   Analysis(
     id = "clustering",
     title = "Clustering (k-means)",
     description = "Group observations into clusters, check the elbow curve and download the cluster assignments.",
     icon = "cluster",
+    categories = "discover",
+    keywords = c("k-means", "segments", "elbow", "groups", "unsupervised"),
     roles = list(
       RoleSpec("vars", "Variables to cluster", "numeric", multiple = TRUE,
                hint = "Two or more numeric variables")
@@ -28,6 +34,13 @@ analysis_clustering <- function() {
   )
 }
 
+#' Run k-means clustering and wrap the engine output as an `AnalysisResult`.
+#'
+#' @param data Data frame to analyse.
+#' @param roles Named list of the variables in each role.
+#' @param opts Named list of options.
+#' @return An `AnalysisResult`.
+#' @noRd
 run_clustering <- function(data, roles, opts) {
   res <- calc_clustering(
     data, role_vars(roles, "vars"), k = opt_num(opts, "k", 3),
@@ -47,6 +60,11 @@ run_clustering <- function(data, roles, opts) {
   )
 }
 
+#' Sentences for the "Methods text" describing k-means clustering, built from the fitted result.
+#'
+#' @param res The engine result.
+#' @return Character vector of sentences (`AnalysisResult@methods`).
+#' @noRd
 methods_clustering <- function(res, nstart, seed) {
   c(sprintf("K-means clustering (Hartigan-Wong algorithm) was applied to %s using %s complete observations, with k = %d clusters%s.",
             methods_and(res$vars), format(res$n, big.mark = ","), res$k,

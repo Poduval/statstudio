@@ -13,6 +13,18 @@ test_that("app pages and project pages have separate navigation", {
   expect_match(bar, ">Analyses<", fixed = TRUE)
 })
 
+test_that("there is one header: project steps are numbered and Home stays reachable", {
+  html <- as.character(studio_ui())
+  expect_equal(lengths(regmatches(html, gregexpr('<header', html, fixed = TRUE))), 1L)
+  expect_false(grepl("projectbar\"", html))
+  bar <- regmatches(html, regexpr('(?s)<nav class="projectbar-tabs".*?</nav>', html, perl = TRUE))
+  expect_equal(lengths(regmatches(bar, gregexpr('crumb-num', bar, fixed = TRUE))), 3L)
+  menu <- regmatches(html, regexpr('(?s)<details class="move-menu project-menu".*?</details>', html, perl = TRUE))
+  expect_match(menu, 'data-value="landing"', fixed = TRUE)
+  expect_match(menu, 'data-value="datasets"', fixed = TRUE)
+  expect_match(html, "topbar-add", fixed = TRUE)
+})
+
 test_that("a data set page needs no project, and falls back to the library without a choice", {
   shiny::testServer(studio_server, {
     session$setInputs(studio_nav = "dataset")
