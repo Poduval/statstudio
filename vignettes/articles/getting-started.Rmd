@@ -14,7 +14,7 @@ description: "Install statstudio, launch STATS Studio and load your first data s
 remotes::install_github("Poduval/statstudio")
 
 # or from a release tarball
-install.packages("statstudio_0.2.0.tar.gz", repos = NULL, type = "source")
+install.packages("statstudio_0.2.1.tar.gz", repos = NULL, type = "source")
 ```
 
 The package needs R 4.1 or newer. Its only dependencies are `shiny`, `S7`, `jsonlite` and `commonmark`; every analysis uses base R.

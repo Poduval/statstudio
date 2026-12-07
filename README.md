@@ -43,7 +43,7 @@ remotes::install_github("Poduval/statstudio")
 Alternatively, install from a release tarball downloaded from GitHub Releases:
 
 ```r
-install.packages("statstudio_0.2.0.tar.gz", repos = NULL, type = "source")
+install.packages("statstudio_0.2.1.tar.gz", repos = NULL, type = "source")
 ```
 
 Or from a local clone of the repository:

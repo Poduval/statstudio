@@ -1,4 +1,4 @@
-# statstudio (development version)
+# statstudio 0.2.1
 
 * **A calmer Home page.** The five big total tiles are one line ("3 projects ·
   212 rows of data · 4 analyses · 3 chapters"). "How it works" and "What you can
