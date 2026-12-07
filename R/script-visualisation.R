@@ -1,6 +1,15 @@
 # ==== Visualisation: R script ====
 # Mirrors calc_visualisation(); the plots are simplified versions of the app's.
 
+#' R code lines that reproduce visualisation for the script export (mirrors `calc-visualisation.R`).
+#'
+#' @param df Name of the data frame in the script.
+#' @param name Display name of the item.
+#' @param id Unique id used to name script objects.
+#' @param roles Named list of variables per role.
+#' @param opts Named list of options.
+#' @return Character vector of code lines.
+#' @noRd
 script_visualisation <- function(df, name, id, roles, opts) {
   type <- opt_chr(opts, "type", "scatter")
   x <- role_vars(roles, "x"); y <- role_vars(roles, "y"); group <- role_vars(roles, "group")

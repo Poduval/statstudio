@@ -2,6 +2,11 @@
 # One data set from the library or from a saved project (mod-dataset-server.R
 # fills it in).
 
+#' UI of the dataset module.
+#'
+#' @param id Module id.
+#' @return A `tagList`.
+#' @noRd
 mod_dataset_ui <- function(id) {
   ns <- NS(id)
   div(class = "page dataset-page",

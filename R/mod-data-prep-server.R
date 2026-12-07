@@ -9,6 +9,12 @@ parse_numbers <- function(text) {
   suppressWarnings(as.numeric(parts))
 }
 
+#' Server of the data prep module.
+#'
+#' @param id Module id.
+#' @param state The shared `studio_state()`.
+#' @return Called for its side effects.
+#' @noRd
 mod_data_prep_server <- function(id, state) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns

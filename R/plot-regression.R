@@ -1,5 +1,11 @@
 # ==== Correlation & regression plots ====
 
+#' Scatter-plot matrix of the correlated variables. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_cor_pairs <- function(result, popts) {
   r <- result@payload$res
   d <- r$data
@@ -16,6 +22,12 @@ plot_cor_pairs <- function(result, popts) {
                   col = grDevices::adjustcolor(studio_palette(1), 0.5))
 }
 
+#' Heat map of the correlation matrix. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_cor_heat <- function(result, popts) {
   r <- result@payload$res
   m <- r$matrix
@@ -32,6 +44,12 @@ plot_cor_heat <- function(result, popts) {
   graphics::text(g$j, p + 1 - g$i, sprintf("%.2f", m[cbind(g$i, g$j)]), cex = 0.9, col = "#0B1F33")
 }
 
+#' Fitted line with confidence band (one numeric predictor), otherwise observed versus fitted values. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_reg_fit <- function(result, popts) {
   r <- result@payload$res
   local_studio_par()
@@ -55,6 +73,12 @@ plot_reg_fit <- function(result, popts) {
   }
 }
 
+#' Make a plot function for one regression diagnostic.
+#'
+#' @param which The `plot.lm()` diagnostic number.
+#' @param caption Title of the plot.
+#' @return A `function(result, popts)` for `AnalysisResult@plots`.
+#' @noRd
 plot_reg_diag <- function(which, caption) {
   force(which); force(caption)
   function(result, popts) {

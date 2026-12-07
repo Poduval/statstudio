@@ -7,6 +7,11 @@
 
 md_formats <- c(md = "md", rmd = "Rmd", qmd = "qmd")
 
+#' Escape text for use in a Markdown table cell.
+#'
+#' @param x Text.
+#' @return Character vector.
+#' @noRd
 md_esc <- function(x) gsub("\\|", "\\\\|", gsub("[\r\n]+", " ", as.character(x)))
 
 # The user's own text as a block quote (see note_markdown() for what is
@@ -23,6 +28,12 @@ md_section <- function(heading, text, format) {
   if (nzchar(trimws(text))) c(paste("##", heading), "", note_markdown(text, format), "")
 }
 
+#' Markdown pipe table of a data frame (first `max_rows` rows).
+#'
+#' @param df Data frame.
+#' @param max_rows Row limit.
+#' @return Character vector of lines.
+#' @noRd
 md_table <- function(df, max_rows = 200L) {
   shown <- utils::head(df, max_rows)
   num <- vapply(shown, is.numeric, logical(1))
@@ -49,6 +60,13 @@ md_neutralise <- function(text, format) {
   gsub("`", "&#96;", text, fixed = TRUE)
 }
 
+#' YAML header of the exported document.
+#'
+#' @param project A `Project`.
+#' @param format One of `md_formats`.
+#' @param now Time stamp for the date field.
+#' @return Character vector of lines.
+#' @noRd
 md_yaml <- function(project, format, now) {
   title <- gsub("[\r\n]+", " ", project@name)
   # backticks would be run as inline R code when an Rmd/qmd title is knitted

@@ -7,6 +7,11 @@
 # folder from `tools::R_user_dir()`. Set the option to `FALSE` to turn the
 # workspace (and autosave) off.
 
+#' Folder where projects are autosaved (`options(statstudio.workspace)`).
+#'
+#' @param create Create the folder if missing.
+#' @return The path, or `NULL` when the workspace is turned off.
+#' @noRd
 workspace_dir <- function(create = TRUE) {
   dir <- getOption("statstudio.workspace", tools::R_user_dir("statstudio", "data"))
   if (isFALSE(dir) || is.null(dir) || length(dir) != 1L || is.na(dir)) return(NULL)
@@ -24,10 +29,22 @@ new_project_id <- function(name) {
   paste0(substr(slugify(name), 1L, 40L), "-", hex)
 }
 
+#' Is `id` a safe project id (lower case letters, digits, `_`, `-`)?
+#'
+#' @param id Candidate id.
+#' @return `TRUE` or `FALSE`.
+#' @noRd
 valid_project_id <- function(id) {
   is.character(id) && length(id) == 1L && !is.na(id) && grepl("^[a-z0-9][a-z0-9_-]*$", id)
 }
 
+#' File path of a project (or its summary) in the workspace.
+#'
+#' @param id Project id.
+#' @param ext File extension.
+#' @param dir Workspace folder.
+#' @return A path; errors on unsafe ids.
+#' @noRd
 workspace_path <- function(id, ext = "ssproj", dir = workspace_dir(create = FALSE)) {
   if (is.null(dir) || !valid_project_id(id)) return(NULL)
   file.path(dir, paste0(id, ".", ext))
@@ -71,6 +88,12 @@ summary_row <- function(m) {
   out
 }
 
+#' Write the `<id>.json` summary used by the dashboard.
+#'
+#' @param meta Summary list.
+#' @param path Target file.
+#' @return `NULL` invisibly.
+#' @noRd
 write_summary <- function(meta, path) {
   writeLines(as.character(jsonlite::toJSON(meta, auto_unbox = TRUE)), path, useBytes = TRUE)
 }
@@ -186,12 +209,24 @@ format_bytes <- function(x) {
   if (i == 1L) sprintf("%.0f B", x) else sprintf("%.1f %s", x / 1000^(i - 1L), units[[i]])
 }
 
+#' Read a saved project from the workspace.
+#'
+#' @param id Project id.
+#' @param dir Workspace folder.
+#' @return A `Project`.
+#' @noRd
 workspace_load <- function(id, dir = workspace_dir(create = FALSE)) {
   path <- workspace_path(id, dir = dir)
   if (is.null(path) || !file.exists(path)) stop("That project is no longer in the workspace.", call. = FALSE)
   load_project(path)
 }
 
+#' Delete a saved project and its summary.
+#'
+#' @param id Project id.
+#' @param dir Workspace folder.
+#' @return `TRUE` if something was removed.
+#' @noRd
 workspace_delete <- function(id, dir = workspace_dir(create = FALSE)) {
   paths <- c(workspace_path(id, dir = dir), workspace_path(id, "json", dir))
   if (!length(paths)) return(invisible(FALSE))

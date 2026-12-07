@@ -92,6 +92,11 @@ calc_visualisation <- function(data, type, x, y = NULL, group = NULL, stat = "co
   c(list(type = type, n = nrow(out$d), dropped = dropped, notes = notes), out)
 }
 
+#' Summary table for a scatter or line chart (N, means, correlation, by group).
+#'
+#' @param d Data frame with `x`, `y` and optionally `g`.
+#' @return A data frame.
+#' @noRd
 viz_xy_summary <- function(d) {
   one <- function(s) data.frame(N = nrow(s), `Mean X` = mean(s$x), `Mean Y` = mean(s$y),
                                 Correlation = if (nrow(s) > 2L && stats::sd(s$x) > 0 && stats::sd(s$y) > 0)
@@ -102,6 +107,11 @@ viz_xy_summary <- function(d) {
   round_df(do.call(rbind, rows))
 }
 
+#' Five-number style summary table for a box plot.
+#'
+#' @param d Data frame with the values and optional group.
+#' @return A data frame.
+#' @noRd
 viz_box_summary <- function(d) {
   five <- function(v) c(N = length(v), Min = min(v), Q1 = unname(stats::quantile(v, 0.25)),
                         Median = stats::median(v), Q3 = unname(stats::quantile(v, 0.75)), Max = max(v))
@@ -113,6 +123,12 @@ viz_box_summary <- function(d) {
   round_df(do.call(rbind, rows))
 }
 
+#' Summary table for a bar or pie chart.
+#'
+#' @param val Named vector or table of values.
+#' @param single `TRUE` when there is no grouping variable.
+#' @return A data frame.
+#' @noRd
 viz_bar_summary <- function(val, single) {
   if (single) return(data.frame(Category = names(val), Value = as.numeric(val), stringsAsFactors = FALSE))
   out <- as.data.frame(as.table(val), stringsAsFactors = FALSE)

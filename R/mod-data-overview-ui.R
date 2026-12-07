@@ -2,6 +2,11 @@
 # The data of the open project, in tabs: look (Overview), change (Prepare) and
 # chart (Explore). A new data tool is one more entry here.
 
+#' UI of the data overview module.
+#'
+#' @param id Module id.
+#' @return A `tagList`.
+#' @noRd
 mod_data_overview_ui <- function(id) {
   ns <- NS(id)
   div(class = "page overview",
@@ -29,6 +34,13 @@ mod_data_overview_ui <- function(id) {
   )
 }
 
+#' Button that switches a tab of the Data page.
+#'
+#' @param tab Tab id.
+#' @param label Text shown.
+#' @param active Whether it is the open tab.
+#' @return An HTML tag.
+#' @noRd
 data_tab_button <- function(tab, label, active = FALSE) {
   tags$button(type = "button", role = "tab", class = if (active) "tab-btn is-active" else "tab-btn",
               `data-tab` = tab, label)

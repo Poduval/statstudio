@@ -1,5 +1,11 @@
 # ==== ANOVA plots ====
 
+#' Box plot of the outcome by group. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_anova_box <- function(result, popts) {
   r <- result@payload$res
   local_studio_par(mar = c(5.4, 4.6, 2.4, 1))
@@ -13,6 +19,12 @@ plot_anova_box <- function(result, popts) {
                        pch = 19, col = grDevices::adjustcolor(cols, 0.6), add = TRUE)
 }
 
+#' Group means with confidence intervals. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_anova_means <- function(result, popts) {
   r <- result@payload$res
   y <- r$data[[r$response]]
@@ -33,6 +45,12 @@ plot_anova_means <- function(result, popts) {
   graphics::lines(seq_along(m), m, col = grDevices::adjustcolor(studio_palette(1), 0.4), lwd = 2)
 }
 
+#' Pairwise post-hoc differences in means, with confidence intervals when available. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_anova_tukey <- function(result, popts) {
   r <- result@payload$res
   tk <- if (!is.null(r$pairwise)) r$pairwise else r$tukey
@@ -54,6 +72,12 @@ plot_anova_tukey <- function(result, popts) {
   graphics::abline(v = 0, lty = 2, col = "#3C5166")
 }
 
+#' Residuals versus fitted values. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_anova_resid <- function(result, popts) {
   r <- result@payload$res
   local_studio_par()
@@ -63,6 +87,12 @@ plot_anova_resid <- function(result, popts) {
   graphics::abline(h = 0, lty = 2, col = "#3C5166")
 }
 
+#' Normal Q-Q plot of the residuals. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_anova_qq <- function(result, popts) {
   r <- result@payload$res
   local_studio_par()

@@ -9,6 +9,12 @@
 #   add|note|c1|0 (at the start) or add|note|c1|i2 (after that item)
 #   up|chapter|c1, down|item|c1|i2, remove|intro, remove|item|c1|i2
 
+#' Server of the report module.
+#'
+#' @param id Module id.
+#' @param state The shared `studio_state()`.
+#' @return Called for its side effects.
+#' @noRd
 mod_report_server <- function(id, state) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns

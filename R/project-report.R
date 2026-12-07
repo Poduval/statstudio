@@ -61,6 +61,15 @@ report_plot_png <- function(fn, res, popts, file) {
   invisible(file)
 }
 
+#' Draw a plot to a PNG and return it as a `data:` URI (cached by `key`).
+#'
+#' @param fn Plot function.
+#' @param res The `AnalysisResult`.
+#' @param popts Plot options.
+#' @param cache Optional cache environment.
+#' @param key Cache key.
+#' @return A string, or `NULL` when the plot fails.
+#' @noRd
 report_plot_uri <- function(fn, res, popts, cache = NULL, key = NULL) {
   if (!is.null(cache) && !is.null(key) && exists(key, envir = cache, inherits = FALSE)) {
     return(get(key, envir = cache, inherits = FALSE))
@@ -96,6 +105,16 @@ describe_opts <- function(opts) {
 # The user's Markdown in its box.
 report_note <- function(text) div(class = "user-note", HTML(note_html(text)))
 
+#' Report blocks of one item (title, results, notes).
+#'
+#' @param project A `Project`.
+#' @param chapter The `Chapter`.
+#' @param item The `Item`.
+#' @param base Number prefix.
+#' @param cache Result cache.
+#' @param counts Counter environment for table and figure numbers.
+#' @return List of report blocks.
+#' @noRd
 report_item <- function(project, chapter, item, base, cache, counts) {
   if (item@type == "note") {
     return(tagList(if (nzchar(item@title)) h3(item@title), report_note(item@text)))
@@ -156,6 +175,16 @@ report_text_section <- function(kind, heading, text) {
   report_block(kind, if (nzchar(trimws(text))) tagList(h2(heading), report_note(text)))
 }
 
+#' Report blocks of one chapter and its items.
+#'
+#' @param project A `Project`.
+#' @param chapter The `Chapter`.
+#' @param number Chapter number.
+#' @param base Number prefix.
+#' @param cache Result cache.
+#' @param counts Counter environment.
+#' @return List of report blocks.
+#' @noRd
 report_chapter <- function(project, chapter, number, base, cache, counts) {
   cd <- chapter_data(project, chapter, base)
   subset_txt <- if (length(cd$problems)) {

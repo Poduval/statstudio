@@ -11,14 +11,45 @@
 
 # ---- escaping helpers (also used by script-<name>.R) ----------------------
 
+#' Deparse an R value to one line of code (the base of the escaping helpers).
+#'
+#' @param x Value to write as code.
+#' @return One string of R code.
+#' @noRd
 script_dep <- function(x) paste(deparse(x, width.cutoff = 500L), collapse = "")
+#' Code for one string literal, escaped.
+#'
+#' @param x Value to write as code.
+#' @return One string of R code.
+#' @noRd
 script_str <- function(x) script_dep(as.character(x)[[1L]])
+#' Code for a character vector literal, escaped.
+#'
+#' @param x Value to write as code.
+#' @return One string of R code.
+#' @noRd
 script_chr <- function(x) script_dep(as.character(x))
+#' Code for a numeric vector literal.
+#'
+#' @param x Value to write as code.
+#' @return One string of R code.
+#' @noRd
 script_num <- function(x) script_dep(as.numeric(x))
+#' Code for `TRUE` or `FALSE`.
+#'
+#' @param x Value to write as code.
+#' @return One string of R code.
+#' @noRd
 script_lgl <- function(x) if (isTRUE(x)) "TRUE" else "FALSE"
 
 # `data[["var"]]` and `data[c("a", "b")]`
 script_col <- function(df, var) sprintf("%s[[%s]]", df, script_str(var))
+#' Code selecting columns `vars` from data frame `df`.
+#'
+#' @param df Name of the data frame in the script.
+#' @param vars Column names.
+#' @return One string of R code.
+#' @noRd
 script_cols <- function(df, vars) sprintf("%s[%s]", df, script_chr(vars))
 
 # A name quoted for use inside a formula.

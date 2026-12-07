@@ -1,5 +1,11 @@
 # ==== Clustering plots ====
 
+#' Scatter plot of the observations, coloured by cluster. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_cluster_scatter <- function(result, popts) {
   r <- result@payload$res
   cols <- studio_palette(r$k)
@@ -13,6 +19,12 @@ plot_cluster_scatter <- function(result, popts) {
                    bty = "n", cex = 0.9, xpd = NA)
 }
 
+#' Elbow plot: within-cluster sum of squares by number of clusters. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_cluster_elbow <- function(result, popts) {
   r <- result@payload$res
   e <- r$elbow
@@ -26,6 +38,12 @@ plot_cluster_elbow <- function(result, popts) {
   }
 }
 
+#' Bar chart of the cluster sizes. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_cluster_sizes <- function(result, popts) {
   r <- result@payload$res
   local_studio_par()

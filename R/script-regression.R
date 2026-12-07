@@ -1,6 +1,15 @@
 # ==== Correlation & regression: R script ====
 # Mirrors calc_correlation() and calc_regression().
 
+#' R code lines that reproduce correlation and regression for the script export (mirrors `calc-regression.R`).
+#'
+#' @param df Name of the data frame in the script.
+#' @param name Display name of the item.
+#' @param id Unique id used to name script objects.
+#' @param roles Named list of variables per role.
+#' @param opts Named list of options.
+#' @return Character vector of code lines.
+#' @noRd
 script_regression <- function(df, name, id, roles, opts) {
   conf <- opt_num(opts, "conf", 0.95)
   response <- role_vars(roles, "response")

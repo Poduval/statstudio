@@ -3,14 +3,30 @@
 # analysis_info_dialog() in ui-analysis-info.R). Keep it factual and short; every
 # URL must be a stable public page.
 
+#' Link to the R manual page of `topic`.
+#'
+#' @param topic Help topic.
+#' @param pkg Package of the topic.
+#' @return List with `label` and `url`.
+#' @noRd
 .r_help <- function(topic, pkg = "stats") {
   list(label = sprintf("R documentation: %s()", topic),
        url = sprintf("https://stat.ethz.ch/R-manual/R-patched/library/%s/html/%s.html", pkg, topic))
 }
+#' Link to a Wikipedia page.
+#'
+#' @param page Page name as in the URL.
+#' @param label Text shown for the link.
+#' @return List with `label` and `url`.
+#' @noRd
 .wiki <- function(page, label) {
   list(label = paste("Wikipedia:", label), url = paste0("https://en.wikipedia.org/wiki/", page))
 }
 
+#' Texts of the (i) info popup for descriptive statistics.
+#'
+#' @return List with the popup content (`Analysis@info`).
+#' @noRd
 info_descriptives <- function() {
   list(
     about = "Descriptive statistics summarise a variable with a few numbers and pictures, without testing any hypothesis.",
@@ -33,6 +49,10 @@ info_descriptives <- function() {
   )
 }
 
+#' Texts of the (i) info popup for hypothesis tests.
+#'
+#' @return List with the popup content (`Analysis@info`).
+#' @noRd
 info_tests <- function() {
   list(
     about = "Hypothesis tests ask whether the pattern in your sample is large enough that chance alone is an unlikely explanation.",
@@ -66,6 +86,10 @@ info_tests <- function() {
   )
 }
 
+#' Texts of the (i) info popup for ANOVA.
+#'
+#' @return List with the popup content (`Analysis@info`).
+#' @noRd
 info_anova <- function() {
   list(
     about = "Analysis of variance (ANOVA) tests whether the means of a numeric response differ across the levels of one or two categorical factors.",
@@ -94,6 +118,10 @@ info_anova <- function() {
   )
 }
 
+#' Texts of the (i) info popup for correlation and regression.
+#'
+#' @return List with the popup content (`Analysis@info`).
+#' @noRd
 info_regression <- function() {
   list(
     about = "Correlation measures how strongly two variables move together; linear regression models a numeric response as a function of one or more predictors.",
@@ -121,6 +149,10 @@ info_regression <- function() {
   )
 }
 
+#' Texts of the (i) info popup for k-means clustering.
+#'
+#' @return List with the popup content (`Analysis@info`).
+#' @noRd
 info_clustering <- function() {
   list(
     about = "K-means clustering groups observations into k clusters so that observations in the same cluster are close to each other.",
@@ -147,6 +179,10 @@ info_clustering <- function() {
   )
 }
 
+#' Texts of the (i) info popup for visualisation.
+#'
+#' @return List with the popup content (`Analysis@info`).
+#' @noRd
 info_visualisation <- function() {
   list(
     about = "Plots show the shape of your data and often reveal what no summary number can, before any test or model is run.",

@@ -1,6 +1,15 @@
 # ==== ANOVA: R script ====
 # Mirrors calc_anova().
 
+#' R code lines that reproduce ANOVA for the script export (mirrors `calc-anova.R`).
+#'
+#' @param df Name of the data frame in the script.
+#' @param name Display name of the item.
+#' @param id Unique id used to name script objects.
+#' @param roles Named list of variables per role.
+#' @param opts Named list of options.
+#' @return Character vector of code lines.
+#' @noRd
 script_anova <- function(df, name, id, roles, opts) {
   response <- role_vars(roles, "response")
   factors <- role_vars(roles, "factors")

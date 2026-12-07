@@ -16,6 +16,11 @@
 
 # ---- values -------------------------------------------------------------
 
+#' Encode a vector as a JSON-safe list that keeps its type and levels.
+#'
+#' @param x Vector (numeric, character, logical, factor, Date or `NULL`).
+#' @return List with a type tag `t`.
+#' @noRd
 encode_value <- function(x) {
   if (is.null(x)) return(list(t = "null"))
   if (is.factor(x)) {
@@ -56,6 +61,11 @@ decode_atomic <- function(vals, type) {
          stop("unknown value type \"", type, "\"", call. = FALSE))
 }
 
+#' Inverse of `encode_value()`.
+#'
+#' @param x List made by `encode_value()`.
+#' @return The original vector; errors on malformed input.
+#' @noRd
 decode_value <- function(x) {
   if (!is.list(x) || is.null(x$t)) stop("malformed value", call. = FALSE)
   if (x$t == "null") return(NULL)
@@ -76,10 +86,20 @@ decode_value <- function(x) {
   out
 }
 
+#' Read a JSON field as a character vector.
+#'
+#' @param x Parsed JSON value.
+#' @return Character vector.
+#' @noRd
 chr_field <- function(x) as.character(unlist(x))
 
 # ---- data ---------------------------------------------------------------
 
+#' Encode a data frame column by column.
+#'
+#' @param df Data frame.
+#' @return List for `project_to_list()`.
+#' @noRd
 encode_data <- function(df) {
   cols <- lapply(names(df), function(nm) {
     tryCatch(list(name = nm, col = encode_value(df[[nm]])),
@@ -90,6 +110,11 @@ encode_data <- function(df) {
   list(nrow = nrow(df), columns = cols)
 }
 
+#' Inverse of `encode_data()`.
+#'
+#' @param x List made by `encode_data()`.
+#' @return Data frame.
+#' @noRd
 decode_data <- function(x) {
   cols <- lapply(x$columns, function(cl) decode_value(cl$col))
   names(cols) <- vapply(x$columns, function(cl) cl$name, character(1))
@@ -98,6 +123,11 @@ decode_data <- function(x) {
 
 # ---- project <-> list ---------------------------------------------------
 
+#' Turn a `Project` into a plain list that can be written as JSON.
+#'
+#' @param project A `Project`.
+#' @return A list (schema version `.project_schema_version`).
+#' @noRd
 project_to_list <- function(project) {
   item_out <- function(it) {
     list(id = I(it@id), type = I(it@type), analysis_id = I(it@analysis_id),
@@ -131,6 +161,11 @@ project_to_list <- function(project) {
   )
 }
 
+#' Rebuild a `Project` from `project_to_list()` output.
+#'
+#' @param x The list.
+#' @return A `Project`; errors on files that are not valid.
+#' @noRd
 project_from_list <- function(x) {
   items_in <- function(its) lapply(its, function(it) {
     Item(type = chr_field(it$type), analysis_id = chr_field(it$analysis_id),

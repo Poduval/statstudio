@@ -113,22 +113,47 @@ project_next_id <- function(project, prefix) {
 
 # ---- lookup -------------------------------------------------------------
 
+#' Position of a chapter; stops if there is none.
+#'
+#' @param project A `Project`.
+#' @param chapter_id Chapter id.
+#' @return Integer index.
+#' @noRd
 chapter_index <- function(project, chapter_id) {
   idx <- which(vapply(project@chapters, function(ch) ch@id, character(1)) == chapter_id)
   if (!length(idx)) stop(sprintf("No chapter \"%s\" in the project.", chapter_id), call. = FALSE)
   idx[[1L]]
 }
 
+#' The chapter with id `chapter_id`.
+#'
+#' @param project A `Project`.
+#' @param chapter_id Chapter id.
+#' @return A `Chapter`.
+#' @noRd
 project_get_chapter <- function(project, chapter_id) {
   project@chapters[[chapter_index(project, chapter_id)]]
 }
 
+#' Position of an item in a chapter; stops if there is none.
+#'
+#' @param chapter A `Chapter`.
+#' @param item_id Item id.
+#' @return Integer index.
+#' @noRd
 item_index <- function(chapter, item_id) {
   idx <- which(vapply(chapter@items, function(it) it@id, character(1)) == item_id)
   if (!length(idx)) stop(sprintf("No item \"%s\" in chapter \"%s\".", item_id, chapter@id), call. = FALSE)
   idx[[1L]]
 }
 
+#' The item `item_id` of chapter `chapter_id`.
+#'
+#' @param project A `Project`.
+#' @param chapter_id Chapter id.
+#' @param item_id Item id.
+#' @return An `Item`.
+#' @noRd
 project_get_item <- function(project, chapter_id, item_id) {
   ch <- project_get_chapter(project, chapter_id)
   ch@items[[item_index(ch, item_id)]]
@@ -136,6 +161,13 @@ project_get_item <- function(project, chapter_id, item_id) {
 
 # ---- edits (each returns the modified project) --------------------------
 
+#' Append a chapter.
+#'
+#' @param project A `Project`.
+#' @param title Chapter title.
+#' @param filter Row filter of the chapter.
+#' @return The modified project.
+#' @noRd
 project_add_chapter <- function(project, title = "Untitled chapter", filter = Filter()) {
   nxt <- project_next_id(project, "c")
   project <- nxt$project
@@ -143,6 +175,14 @@ project_add_chapter <- function(project, title = "Untitled chapter", filter = Fi
   project
 }
 
+#' Add an item to a chapter, at the end or after `after`.
+#'
+#' @param project A `Project`.
+#' @param chapter_id Chapter id.
+#' @param item An `Item`.
+#' @param after Id of the item to insert after, or `NULL`.
+#' @return The modified project.
+#' @noRd
 project_add_item <- function(project, chapter_id, item, after = NULL) {
   idx <- chapter_index(project, chapter_id)
   nxt <- project_next_id(project, "i")
@@ -181,6 +221,14 @@ project_update_item <- function(project, chapter_id, item_id, ...) {
   project
 }
 
+#' Change the title and/or filter of a chapter.
+#'
+#' @param project A `Project`.
+#' @param chapter_id Chapter id.
+#' @param title New title, or `NULL` to keep.
+#' @param filter New filter, or `NULL` to keep.
+#' @return The modified project.
+#' @noRd
 project_set_chapter <- function(project, chapter_id, title = NULL, filter = NULL) {
   idx <- chapter_index(project, chapter_id)
   ch <- project@chapters[[idx]]
@@ -190,6 +238,13 @@ project_set_chapter <- function(project, chapter_id, title = NULL, filter = NULL
   project
 }
 
+#' Remove an item from a chapter.
+#'
+#' @param project A `Project`.
+#' @param chapter_id Chapter id.
+#' @param item_id Item id.
+#' @return The modified project.
+#' @noRd
 project_remove_item <- function(project, chapter_id, item_id) {
   idx <- chapter_index(project, chapter_id)
   ch <- project@chapters[[idx]]
@@ -198,6 +253,12 @@ project_remove_item <- function(project, chapter_id, item_id) {
   project
 }
 
+#' Remove a chapter and its items.
+#'
+#' @param project A `Project`.
+#' @param chapter_id Chapter id.
+#' @return The modified project.
+#' @noRd
 project_remove_chapter <- function(project, chapter_id) {
   project@chapters <- project@chapters[-chapter_index(project, chapter_id)]
   project

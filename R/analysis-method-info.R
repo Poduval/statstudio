@@ -11,10 +11,20 @@
   list(title = title, about = about, check = check, read = read, functions = functions)
 }
 
+#' Reference to an R function for a method entry.
+#'
+#' @param topic Help topic.
+#' @param pkg Package.
+#' @return `c(package, topic)`.
+#' @noRd
 .fn <- function(topic, pkg = "stats") c(pkg, topic)
 
 # ---- hypothesis tests -----------------------------------------------------
 
+#' All hypothesis-test entries of the "About this method" box, by test id.
+#'
+#' @return Named list of `.method()` entries.
+#' @noRd
 .test_methods <- function() {
   list(
     t1 = .method("One-sample t-test",
@@ -74,6 +84,10 @@
   )
 }
 
+#' "About this method" entry for p-value adjustment.
+#'
+#' @return A `.method()` entry.
+#' @noRd
 .adjust_method_help <- function() {
   .method("p-value adjustment",
     "Running one test per variable gives chance several opportunities to produce a false positive, so the p-values are adjusted.",
@@ -83,6 +97,12 @@
     list(.fn("p.adjust")))
 }
 
+#' "About this method" entry for hypothesis tests, chosen from the current options.
+#'
+#' @param opts Named list of the analysis options.
+#' @param roles Named list of the variables in each role.
+#' @return A `.method()` entry, or `NULL`.
+#' @noRd
 method_help_tests <- function(opts, roles) {
   entry <- .test_methods()[[opt_chr(opts, "test", "t1")]]
   if (is.null(entry)) return(list())
@@ -91,6 +111,12 @@ method_help_tests <- function(opts, roles) {
 
 # ---- ANOVA ------------------------------------------------------------------
 
+#' "About this method" entry for ANOVA, chosen from the current options.
+#'
+#' @param opts Named list of the analysis options.
+#' @param roles Named list of the variables in each role.
+#' @return A `.method()` entry, or `NULL`.
+#' @noRd
 method_help_anova <- function(opts, roles) {
   two <- length(role_vars(roles, "factors")) == 2L
   main <- .method(if (two) "Two-way ANOVA" else "One-way ANOVA",
@@ -119,6 +145,12 @@ method_help_anova <- function(opts, roles) {
 
 # ---- correlation and regression ---------------------------------------------
 
+#' "About this method" entry for correlation and regression, chosen from the current options.
+#'
+#' @param opts Named list of the analysis options.
+#' @param roles Named list of the variables in each role.
+#' @return A `.method()` entry, or `NULL`.
+#' @noRd
 method_help_regression <- function(opts, roles) {
   if (length(role_vars(roles, "response"))) {
     return(list(.method("Linear regression",
@@ -149,6 +181,12 @@ method_help_regression <- function(opts, roles) {
 
 # ---- descriptives, clustering, plots ----------------------------------------
 
+#' "About this method" entry for descriptive statistics, chosen from the current options.
+#'
+#' @param opts Named list of the analysis options.
+#' @param roles Named list of the variables in each role.
+#' @return A `.method()` entry, or `NULL`.
+#' @noRd
 method_help_descriptives <- function(opts, roles) {
   list(.method("Descriptive statistics",
     "Summarises numeric variables with measures of centre and spread, and categorical variables with counts and percentages.",
@@ -157,6 +195,12 @@ method_help_descriptives <- function(opts, roles) {
     list(.fn("quantile"), .fn("sd"), .fn("median"))))
 }
 
+#' "About this method" entry for k-means clustering, chosen from the current options.
+#'
+#' @param opts Named list of the analysis options.
+#' @param roles Named list of the variables in each role.
+#' @return A `.method()` entry, or `NULL`.
+#' @noRd
 method_help_clustering <- function(opts, roles) {
   list(.method("K-means clustering",
     "Divides the rows into k groups so that rows in a group are close to the group's centre.",
@@ -166,6 +210,12 @@ method_help_clustering <- function(opts, roles) {
     list(.fn("kmeans"), .fn("prcomp"), .fn("scale", "base"))))
 }
 
+#' "About this method" entry for visualisation, chosen from the current options.
+#'
+#' @param opts Named list of the analysis options.
+#' @param roles Named list of the variables in each role.
+#' @return A `.method()` entry, or `NULL`.
+#' @noRd
 method_help_visualisation <- function(opts, roles) {
   entry <- switch(opt_chr(opts, "type", "scatter"),
     line = .method("Line plot", "Joins the points in order of X.",

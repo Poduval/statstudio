@@ -2,6 +2,12 @@
 # Creates a project from an uploaded file or a sample data set, then moves on
 # to the data overview.
 
+#' Server of the newproject module.
+#'
+#' @param id Module id.
+#' @param state The shared `studio_state()`.
+#' @return Called for its side effects.
+#' @noRd
 mod_newproject_server <- function(id, state) {
   moduleServer(id, function(input, output, session) {
     start_project <- function(df, data_name) {

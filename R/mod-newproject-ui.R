@@ -1,6 +1,11 @@
 # ==== New project page: UI ====
 # Step one of every project: name it and add its data.
 
+#' UI of the newproject module.
+#'
+#' @param id Module id.
+#' @return A `tagList`.
+#' @noRd
 mod_newproject_ui <- function(id) {
   ns <- NS(id)
   samples <- sample_datasets()

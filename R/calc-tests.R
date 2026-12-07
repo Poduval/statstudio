@@ -19,6 +19,12 @@ multi_tests <- c("t1", "t2", "wilcox", "kruskal", "var", "shapiro", "chisq", "fi
 # Tests whose input is a two-way table of two categorical variables.
 table_tests <- c("chisq", "fisher", "mcnemar")
 
+#' Drop unused levels and require exactly two groups.
+#'
+#' @param g Grouping factor.
+#' @param name Variable name for the error message.
+#' @return The factor, or an error.
+#' @noRd
 two_groups <- function(g, name) {
   g <- droplevels(g)
   if (nlevels(g) != 2L) {
@@ -28,6 +34,13 @@ two_groups <- function(g, name) {
   g
 }
 
+#' Stop unless `v` is a numeric variable of `data`.
+#'
+#' @param data Data frame.
+#' @param v Variable name.
+#' @param label Role label for the error message.
+#' @return `NULL` invisibly, or an error.
+#' @noRd
 need_numeric <- function(data, v, label) {
   if (!length(v) || detect_type(data[[v]]) != "numeric") {
     stop(sprintf("%s must be a numeric variable.", label), call. = FALSE)

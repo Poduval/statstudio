@@ -1,5 +1,11 @@
 # ==== Data overview: server ====
 
+#' Server of the data overview module.
+#'
+#' @param id Module id.
+#' @param state The shared `studio_state()`.
+#' @return Called for its side effects.
+#' @noRd
 mod_data_overview_server <- function(id, state) {
   moduleServer(id, function(input, output, session) {
     mod_data_prep_server("prep", state)

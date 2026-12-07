@@ -1,6 +1,15 @@
 # ==== Clustering: R script ====
 # Mirrors calc_clustering(). The seed is set before every kmeans() call, as in the app.
 
+#' R code lines that reproduce k-means clustering for the script export (mirrors `calc-clustering.R`).
+#'
+#' @param df Name of the data frame in the script.
+#' @param name Display name of the item.
+#' @param id Unique id used to name script objects.
+#' @param roles Named list of variables per role.
+#' @param opts Named list of options.
+#' @return Character vector of code lines.
+#' @noRd
 script_clustering <- function(df, name, id, roles, opts) {
   vars <- role_vars(roles, "vars")
   k <- as.integer(opt_num(opts, "k", 3))

@@ -3,6 +3,11 @@
 # set. Search and field filter are server-side; each entry has a detail page
 # (mod-dataset-*.R) and built-in sets can start a project directly.
 
+#' UI of the datasets module.
+#'
+#' @param id Module id.
+#' @return A `tagList`.
+#' @noRd
 mod_datasets_ui <- function(id) {
   ns <- NS(id)
   lib <- dataset_library()

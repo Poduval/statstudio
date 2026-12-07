@@ -1,6 +1,12 @@
 # ==== Data library page: server ====
 # Renders the filtered list and starts a project from the chosen data set.
 
+#' Server of the datasets module.
+#'
+#' @param id Module id.
+#' @param state The shared `studio_state()`.
+#' @return Called for its side effects.
+#' @noRd
 mod_datasets_server <- function(id, state) {
   moduleServer(id, function(input, output, session) {
     lib <- dataset_library()

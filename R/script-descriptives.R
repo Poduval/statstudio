@@ -7,6 +7,15 @@
   median = "median(x, na.rm = TRUE)", q3 = "quantile(x, 0.75, na.rm = TRUE, names = FALSE)",
   max = "max(x, na.rm = TRUE)")
 
+#' R code lines that reproduce descriptive statistics for the script export (mirrors `calc-descriptives.R`).
+#'
+#' @param df Name of the data frame in the script.
+#' @param name Display name of the item.
+#' @param id Unique id used to name script objects.
+#' @param roles Named list of variables per role.
+#' @param opts Named list of options.
+#' @return Character vector of code lines.
+#' @noRd
 script_descriptives <- function(df, name, id, roles, opts) {
   vars <- role_vars(roles, "vars")
   group <- role_vars(roles, "group")

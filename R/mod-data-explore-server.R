@@ -29,6 +29,12 @@ explore_chart <- function(data, x, y = NULL) {
   list(result = res, plot = res@plots[[1L]])
 }
 
+#' Server of the data explore module.
+#'
+#' @param id Module id.
+#' @param state The shared `studio_state()`.
+#' @return Called for its side effects.
+#' @noRd
 mod_data_explore_server <- function(id, state) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns

@@ -1,6 +1,15 @@
 # ==== Hypothesis tests: R script ====
 # Mirrors calc_test(): the same branches, with the stats function called directly.
 
+#' R code lines that reproduce hypothesis tests for the script export (mirrors `calc-tests.R`).
+#'
+#' @param df Name of the data frame in the script.
+#' @param name Display name of the item.
+#' @param id Unique id used to name script objects.
+#' @param roles Named list of variables per role.
+#' @param opts Named list of options.
+#' @return Character vector of code lines.
+#' @noRd
 script_tests <- function(df, name, id, roles, opts) {
   conf <- script_num(opt_num(opts, "conf", 0.95))
   test <- opt_chr(opts, "test", "t1")

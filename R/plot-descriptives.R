@@ -1,5 +1,11 @@
 # ==== Descriptives plots ====
 
+#' Histogram of each selected numeric variable. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_desc_hist <- function(result, popts) {
   p <- result@payload
   if (!length(p$num_vars)) return(plot_message("Add a numeric variable to see histograms."))
@@ -18,6 +24,12 @@ plot_desc_hist <- function(result, popts) {
   }
 }
 
+#' Box plot of each selected numeric variable. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_desc_box <- function(result, popts) {
   p <- result@payload
   if (!length(p$num_vars)) return(plot_message("Add a numeric variable to see boxplots."))
@@ -37,6 +49,12 @@ plot_desc_box <- function(result, popts) {
   }
 }
 
+#' Bar chart of category counts. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_desc_bar <- function(result, popts) {
   p <- result@payload
   if (!length(p$cat_vars)) return(plot_message("Add a categorical variable to see bar charts."))
@@ -56,6 +74,12 @@ plot_desc_bar <- function(result, popts) {
   }
 }
 
+#' Normal Q-Q plot of each selected numeric variable. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_desc_qq <- function(result, popts) {
   p <- result@payload
   if (!length(p$num_vars)) return(plot_message("Add a numeric variable to see Q-Q plots."))

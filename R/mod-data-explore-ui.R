@@ -2,6 +2,11 @@
 # Quick charts of one or two variables. Nothing is saved: the Visualisation
 # analysis is the place for a chart to keep.
 
+#' UI of the data explore module.
+#'
+#' @param id Module id.
+#' @return A `tagList`.
+#' @noRd
 mod_data_explore_ui <- function(id) {
   ns <- NS(id)
   studio_card(title = "Explore", subtitle = "Pick one or two variables and the chart is drawn at once. Nothing is saved.",

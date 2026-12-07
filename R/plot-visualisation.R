@@ -1,6 +1,12 @@
 # ==== Visualisation plots (base graphics) ====
 # One function per chart type; all read `result@payload$res` (calc_visualisation()).
 
+#' Plot title from the options, or `default`.
+#'
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @param default Title used when none is set.
+#' @return One string.
+#' @noRd
 viz_title <- function(popts, default) opt_chr(popts, "title", default)
 
 # Legend in the right margin, so it never covers the data (callers widen `mar`).
@@ -9,6 +15,12 @@ viz_legend <- function(levels, cols, ...) {
                    bty = "n", cex = 0.9, xpd = NA, ...)
 }
 
+#' Scatter plot (optionally grouped). Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_viz_scatter <- function(result, popts) {
   r <- result@payload$res
   d <- r$d
@@ -29,6 +41,12 @@ plot_viz_scatter <- function(result, popts) {
   if (!is.null(d$g)) viz_legend(levels(d$g), cols, pch = 19, title = r$glab)
 }
 
+#' Line chart. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_viz_line <- function(result, popts) {
   r <- result@payload$res
   d <- r$d
@@ -47,6 +65,12 @@ plot_viz_line <- function(result, popts) {
   if (!is.null(d$g)) viz_legend(levels(d$g), cols, lwd = 2.2, title = r$glab)
 }
 
+#' Bar chart. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_viz_bar <- function(result, popts) {
   r <- result@payload$res
   val <- r$table
@@ -65,6 +89,12 @@ plot_viz_bar <- function(result, popts) {
                                        title = r$glab))
 }
 
+#' Pie chart. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_viz_pie <- function(result, popts) {
   r <- result@payload$res
   s <- r$summary
@@ -75,6 +105,12 @@ plot_viz_pie <- function(result, popts) {
                                  else sprintf("%s by %s", r$ylab, r$xlab)))
 }
 
+#' Box plot (optionally grouped). Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_viz_box <- function(result, popts) {
   r <- result@payload$res
   d <- r$d

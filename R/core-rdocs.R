@@ -23,6 +23,12 @@ r_doc_text <- function(topic, pkg = "stats") {
   out
 }
 
+#' Render the installed help page of `topic` as plain text.
+#'
+#' @param topic Help topic.
+#' @param pkg Package name.
+#' @return Character vector of lines.
+#' @noRd
 render_r_doc <- function(topic, pkg) {
   db <- tools::Rd_db(pkg)
   tags_of <- function(rd) vapply(rd, function(x) attr(x, "Rd_tag"), character(1))

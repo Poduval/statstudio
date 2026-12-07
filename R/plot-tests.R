@@ -1,5 +1,11 @@
 # ==== Hypothesis test plots ====
 
+#' Main plot of a hypothesis test (depends on the test chosen). Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_test_main <- function(result, popts) {
   r <- result@payload$res
   if (identical(r$kind, "multi")) return(plot_test_multi(r))
@@ -39,6 +45,12 @@ plot_test_main <- function(result, popts) {
   }
 }
 
+#' Normal Q-Q plot used to check the test assumption. Draws with base graphics.
+#'
+#' @param result An `AnalysisResult`; the data is in `result@payload`.
+#' @param popts Named list of plot options (`popt_*` inputs).
+#' @return Called for its drawing; returns `NULL` invisibly.
+#' @noRd
 plot_test_qq <- function(result, popts) {
   r <- result@payload$res
   x <- if (!is.null(r$diff)) r$diff else if (!is.null(r$xv)) r$xv else NULL

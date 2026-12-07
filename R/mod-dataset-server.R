@@ -22,6 +22,12 @@ dataset_detail <- function(source, id) {
        project_names = if (nrow(used)) used$project_names[[1L]] else p@name)
 }
 
+#' Server of the dataset module.
+#'
+#' @param id Module id.
+#' @param state The shared `studio_state()`.
+#' @return Called for its side effects.
+#' @noRd
 mod_dataset_server <- function(id, state) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
@@ -48,6 +54,12 @@ mod_dataset_server <- function(id, state) {
   })
 }
 
+#' Detail page of one data set (description, profile, preview).
+#'
+#' @param d A data set entry of `dataset_library()`.
+#' @param ns Module namespace function.
+#' @return A `tagList`.
+#' @noRd
 dataset_page <- function(d, ns) {
   library <- d$source == "library"
   doc <- if (library) r_doc_text(d$name, d$package)
