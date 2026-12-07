@@ -43,7 +43,7 @@ remotes::install_github("Poduval/statstudio")
 Alternatively, install from a release tarball downloaded from GitHub Releases:
 
 ```r
-install.packages("statstudio_0.1.0.tar.gz", repos = NULL, type = "source")
+install.packages("statstudio_0.2.0.tar.gz", repos = NULL, type = "source")
 ```
 
 Or from a local clone of the repository:
@@ -67,9 +67,9 @@ If the browser does not open automatically, copy the address printed in the cons
 
 ## Tour
 
-**1. Manage your projects.** The app opens on the **Home** page. Keep a separate project for each study or data set: all of them are listed in one table that you can search and sort, with their data, analyses and when they were last saved, under totals across projects. Projects are saved automatically on your computer. Press **Continue** to pick one up where you left it. **Save** downloads a folder named after the project with the full R code, the prepared data (`.RData`) and the report (`.html` and `.qmd`); the **Export** menu has the single formats. A `.ssproj` project file from another computer can be opened here too.
+**1. Manage your projects.** The app opens on the **Home** page. Keep a separate project for each study or data set: all of them are listed in one table that you can search and sort, with their data, analyses and when they were last saved, under one line of totals. Projects are saved automatically on your computer. Press **Continue** to pick one up where you left it. **Export > Project folder** downloads a folder named after the project with the full R code, the prepared data (`.RData`) and the report (`.html` and `.qmd`); the rest of the **Export** menu has the single formats. A `.ssproj` project file from another computer can be opened here too.
 
-![Home page listing several projects, each with its data, analyses and Continue, Save and Export buttons](https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/01-landing.png)
+![Home page listing several projects, each with its data, analyses and Continue and Export buttons](https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/01-landing.png)
 
 **2. Start a project.** Click **New project**, name it, then drop in a CSV/TSV/TXT file or try a built-in sample. Import settings cover delimiter and decimal mark.
 
@@ -85,7 +85,7 @@ If the browser does not open automatically, copy the address printed in the cons
 
 **5. Set up an analysis.** Pick one from the **Analyses** tab and drag variables into slots. Slots show which variable types they accept and whether they are required. Click-to-assign works too.
 
-![Wizard step 1: assigning variables to roles](https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/04-wizard-variables.png)
+![Assigning variables to roles](https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/04-wizard-variables.png)
 
 **6. Read the results.** Tables (downloadable as CSV), a plain-language summary, and plots (downloadable as PNG), here the fit of a regression.
 
@@ -161,9 +161,9 @@ STATS Studio is not the only way to do statistics without code. Several mature t
 
 STATS Studio is about doing your analysis in R through a simple interface, managing it as a project and taking it all with you as R code. These are its design choices; some of the tools above share some of them.
 
-* **Simple interface.** One card per analysis, then a wizard with drag-and-drop slots that show which variable types they accept.
+* **Simple interface.** One card per analysis, then one page with drag-and-drop slots, a preview and Save to project that show which variable types they accept.
 * **Project management.** A home page lists your projects. Inside each, results are kept in chapters with their own row filters, and can be edited, reordered or moved.
-* **The complete project, in R.** **Save** downloads one folder (as a zip) with the R script, the prepared data (`.RData`) and the report (`.html` and `.qmd`). The script uses base R only and does not need statstudio, so you can continue working in R. Its plots are simplified versions of those in the app.
+* **The complete project, in R.** **Export > Project folder** downloads one folder (as a zip) with the R script, the prepared data (`.RData`) and the report (`.html` and `.qmd`). The script uses base R only and does not need statstudio, so you can continue working in R. Its plots are simplified versions of those in the app.
 * **A way into R coding.** The script is laid out by chapter and analysis, with comments, and can be run one section at a time. It is a working starting point to learn from and to extend with more advanced methods.
 * **Preparation is recorded.** New columns, transforms, bins, merged categories and filters are saved as project steps and written into the script.
 * **Results in plain language.** Tables and plots come with a written summary, information pop-ups and an "About this method" text.
@@ -176,7 +176,7 @@ STATS Studio currently reads delimited text files (CSV/TSV/TXT) and offers the [
 
 ## Extending
 
-Analyses are plug-ins registered in `analysis_registry()` (`R/studio-registry.R`). A new analysis is an engine (`R/calc-*.R`), plots (`R/plot-*.R`) and an R script generator (`R/script-*.R`) and a spec (`R/analysis-*.R`).
+Analyses are plug-ins registered in `analysis_registry()` (`R/studio-registry.R`). A new analysis is an engine (`R/calc-*.R`), plots (`R/plot-*.R`), an R script generator (`R/script-*.R`) and a spec (`R/analysis-*.R`). The structure of the code and the files that move together are described in [`dev/CODEBASE.md`](https://github.com/Poduval/statstudio/blob/main/dev/CODEBASE.md).
 
 ## Contributors
 

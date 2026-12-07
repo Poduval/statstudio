@@ -33,6 +33,7 @@ articles:
       - "articles/analyses"
       - "articles/projects-and-export"
       - "articles/reproducibility"
+      - "articles/deployment"
 
 reference:
   - title: Launch the app

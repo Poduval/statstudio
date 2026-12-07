@@ -1,5 +1,55 @@
 # statstudio (development version)
 
+* **A calmer Home page.** The five big total tiles are one line ("3 projects ·
+  212 rows of data · 4 analyses · 3 chapters"). "How it works" and "What you can
+  do" are open for new users and fold away once there are projects. A project's
+  row has **Open** and **Export**; the folder download moved into the Export
+  menu as **Project folder**, so Save and Export are no longer two buttons for
+  similar things.
+* **A busy indicator for slow work.** When R takes longer than 0.4 s (a large
+  analysis, many plots), a thin bar and a label ("Running the analysis...")
+  appear, so the app no longer looks frozen.
+* **Editing no longer redraws the whole Analyses page.** Each result card and
+  its plots are drawn on their own: changing a note, a plot option or a filter
+  redraws only what it affects, and every card keeps the tab you selected
+  (for example the histogram).
+* **Back, Forward and reload work.** The address shows the page (`#/project`,
+  `#/report`, ...), so the browser's Back and Forward buttons move between the
+  pages you visited, pages can be bookmarked, and the tab title names the page.
+  Reloading a project page reopens the project you were working on.
+* **One page per analysis, no Next button.** Variables, Options and the results
+  preview are on a single page. **Preview** shows the results without changing
+  the project; **Save to project** adds them to a chapter chosen next to it
+  (another chapter or a new one), and **Update item** saves an edited item.
+  Cancel discards the draft. Internal: `stepper_ui()` and the `studio:step`
+  message are gone.
+
+* **Explanations where you need them.** A small (i) button now opens a short
+  note next to: Chapters, the chapter row filter, multiple testing, the
+  numeric/categorical type, the variable roles of the wizard, Prepare your data,
+  Saving and exporting, and the report export. Internal: `help_tip()`.
+* **Three wizard steps instead of four.** Plot options moved from their own step
+  into a collapsible **Plot options** panel above the results, so an analysis
+  runs after Variables and Options. Analyses without plot inputs show no panel.
+* The Analyses page no longer repeats the project name or the "Go to data" and
+  "Preview report" buttons; the header has them.
+* **Add analysis is now a searchable window.** The **Add analysis** button
+  (top right of every project page, in the chapter header, in an empty chapter
+  and as **Change analysis** in the wizard) opens a list of all analyses.
+  Search by name or method ("t-test") or filter by goal (Describe, Compare
+  groups, Find relationships, Discover groups, Visualise). The separate Hub page
+  is gone.
+* Internal: `Analysis` has `categories` and `keywords` (see
+  `analysis_categories()`); new analyses should set both.
+* New option `statstudio.max_upload_mb` sets the upload size limit (default 50).
+* Internal: the project page server is split into `mod-project-server.R`,
+  `mod-project-filter-server.R` and `mod-project-items-server.R`; every internal
+  function now has a short roxygen description; no `<<-` in the data
+  preparation script builder.
+* Added a deployment article, a coverage workflow and contributing notes.
+
+# statstudio 0.2.0
+
 * **Clearer navigation**: the top bar has **Home** and **Data library**; the
   open project has its own row of tabs: **Data**, **Analyses** and **Report**.
 * **Data library**: also lists the data used in your saved projects, and every

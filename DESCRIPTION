@@ -1,6 +1,6 @@
 Package: statstudio
 Title: Statistical Analysis Without Coding
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: 
     person(given = "Rakesh",
            family = "Poduval",
@@ -9,7 +9,9 @@ Authors@R:
 Description: 'STATS Studio', a no-code statistical workbench built with 'shiny'.
     Upload a data set, then run descriptive statistics, hypothesis tests, ANOVA,
     correlation and regression, or k-means clustering through guided
-    drag-and-drop wizards. Everything runs locally in R.
+    drag-and-drop wizards. Work is kept as projects with chapters, data
+    preparation steps and notes, and can be exported as a report or as base R
+    code. Everything runs locally in R.
 URL: https://poduval.github.io/statstudio/, https://github.com/Poduval/statstudio
 BugReports: https://github.com/Poduval/statstudio/issues
 License: GPL-2
@@ -18,6 +20,7 @@ Depends:
 Imports:
     S7 (>= 0.2.0),
     commonmark (>= 1.7),
+    datasets,
     graphics,
     grDevices,
     jsonlite,
