@@ -2,15 +2,19 @@
 
 R package (GPL-2, R >= 4.1.0, developed on R 4.5.0, object system: S7) that ships one Shiny app, **STATS Studio**, a no-code drag-and-drop statistical workbench (upload -> data overview -> analysis cards with wizards). Goal per DESCRIPTION: "shiny tool for statistical analysis - NO CODING". Development focuses on this app only. R-side dependencies: shiny + S7 + jsonlite + commonmark (+ base R); the UI is hand-written HTML/CSS/JS.
 
+## Contents
+
+[Layout](#layout) · [Commands](#commands-run-from-repo-root-in-r) · [Rules and skills](#rules-and-skills) · [Testing](#testing)
+
 ## Layout
 
 | Path | Purpose |
 |---|---|
 | `R/app.R` | Exported launcher `app()`, the only export. |
 | `R/studio-*.R` | App shell split into `studio-ui`, `studio-server` (router), `studio-app`; `studio-contract` (`Analysis`, `RoleSpec`, `AnalysisResult`), `studio-registry`, `studio-state`. |
-| `R/project-*.R` | The project document: `project-model` (`Project` > `Chapter` > `Item`, value-semantics edit helpers), `project-filter` (structured chapter row filters), `project-prep` (project-wide data-preparation steps: new columns, transforms, bins, merged categories, row filters, column filters; run before chapter filters), `project-resolve` (item -> result, cache keys), `project-notes` (the user's Markdown, made safe), `project-io` (`.ssproj` save/load, JSON), `project-report` (self-contained HTML report), `project-markdown` (.md/.Rmd/.qmd export as a zip with figures/), `project-workspace` (autosaved folder of all projects + summaries for the dashboard), `project-folder` (saved project folder zip), `project-script` (R script export: assembler, escaping helpers). Pure R, no Shiny. |
+| `R/project-*.R` | The project document: `project-model` (`Project` > `Chapter` > `Item`, value-semantics edit helpers), `project-filter` (structured chapter row filters), `project-prep` (project-wide data-preparation steps: new columns, transforms, bins, merged categories, row filters, column filters; run before chapter filters), `project-resolve` (item -> result, cache keys), `project-family` (p-values of a chapter's analyses, multiple-testing adjustment), `project-notes` (the user's Markdown, made safe), `project-io` (`.ssproj` save/load, JSON), `project-report` (self-contained HTML report), `project-markdown` (.md/.Rmd/.qmd export as a zip with figures/), `project-workspace` (autosaved folder of all projects + summaries for the dashboard), `project-folder` (saved project folder zip), `project-script` (R script export: assembler, escaping helpers). Pure R, no Shiny. |
 | `R/core-*.R` | Data import/profile, `core-datasets` (the Data library catalogue: built-in example data sets from datasets/MASS/survival with their descriptions), role validation, R help lookup (`core-rdocs`), result helpers/tidiers, plot theme, methods-text wording helpers (`core-methods`). |
-| `R/ui-*.R`, `R/mod-*.R` | UI components + icons; modules as `mod-<name>-ui.R` + `mod-<name>-server.R` (landing, newproject, datasets, dataset, data-overview, data-prep, data-explore, project, report, hub, wizard; wizard adds `-results`). `/add-module` for new ones. |
+| `R/ui-*.R`, `R/mod-*.R` | UI components + icons; modules as `mod-<name>-ui.R` + `mod-<name>-server.R` (landing, newproject, datasets, dataset, data-overview, data-prep, data-explore, project, report, picker, wizard; wizard adds `-results`). `/add-module` for new ones. |
 | `R/calc-*.R`, `R/plot-*.R`, `R/script-*.R`, `R/analysis-*.R` | Per analysis: pure engine, base-graphics plots, base-R code generator for the script export, spec (descriptives, tests, anova, regression, clustering, visualisation); `analysis-info` / `analysis-method-info` hold the info popup and "About this method" texts. |
 | `inst/stat-studio/app.R` | Thin wrapper: `statstudio:::studio_app()`. |
 | `inst/stat-studio/www/{css,js}` | Bundled front end, served at `/studio`. |
@@ -38,8 +42,9 @@ Non-interactive: `Rscript -e 'devtools::document(); devtools::check()'`. In this
 
 ## Rules and skills
 
-- Path-scoped rules live in `.claude/rules/` (R style, Shiny apps, packaging).
-- Skills: `/add-analysis` (new analysis card end to end), `/add-module` (new screen), `/add-frontend-asset` (CSS/JS), `/check-package` (document + tests + R CMD check), `/update-screenshots`, `/commit-by-topic`, `/release-package` (version bump, build, tarball).
+- Path-scoped rules live in `.claude/rules/` (R style, Shiny apps, packaging, front end, keeping `dev/CODEBASE.md` current).
+- Vendored Posit skills (`r-package-development`, `r-testthat`, `r-cran-extrachecks`, `r-cran-status`, `r-tidyverse-style`, `shiny-r-optimize`; source and project overrides in `.claude/skills/POSIT-SKILLS.md`, which win over them).
+- Skills: `/add-analysis` (new analysis card end to end), `/add-module` (new screen), `/add-prep-step` (new data-preparation step), `/add-export-format` (new or changed export), `/add-dataset` (Data library entry), `/add-frontend-asset` (CSS/JS), `/check-package` (document + tests + R CMD check), `/clean-repository` (caches, leftovers, dead code, lintr, docs), `/sync-docs` (align all .md/.Rmd docs with the code), `/qa-app` (browser QA of every view and wizard: functionality, layout, console errors), `/a11y-check` (accessibility audit in the browser), `/verify-script-export` (run the exported R script against the app's results), `/stats-validation` (engines vs reference values, methods wording), `/update-screenshots`, `/commit-by-topic`, `/release-package` (version bump, build, tarball).
 
 ## Testing
 
