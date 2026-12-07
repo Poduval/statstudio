@@ -5,7 +5,7 @@ description: Add a new Shiny module (a page or view such as a new top-level scre
 
 # Add a Shiny module to STATS Studio
 
-Modules are one UI file and one server file, wired into the shell. Read `R/mod-hub-ui.R`, `R/mod-hub-server.R` (smallest pair) first.
+Modules are one UI file and one server file, wired into the shell. Read `R/mod-picker-ui.R`, `R/mod-picker-server.R` (smallest pair) first.
 
 1. `R/mod-<name>-ui.R`: banner `# ==== <Title>: UI ====`, then `mod_<name>_ui <- function(id)` that starts with `ns <- NS(id)` and wraps everything in `div(class = "page <name>", ...)`. Every input/output id goes through `ns()`.
 2. `R/mod-<name>-server.R`: banner `# ==== <Title>: server ====`, then `mod_<name>_server <- function(id, state)` using `moduleServer`. Shared data comes only via the `state` argument (`studio_state()`); no globals, no `<<-`. If a server grows past ~150 lines, move pure rendering into `mod-<name>-<part>.R` helpers (see `mod-wizard-results.R`).
