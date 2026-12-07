@@ -40,7 +40,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await vclick(`.chip-list .chip[data-var="${variable}"]`); await sleep(200);
     await vclick(`.role-slot[data-role="${role}"]`); await sleep(300);
   };
-  const next = async () => { await vclick('.wiz-next'); await sleep(1200); };
+  const preview = async () => { await vclick('button[id$="-preview"]'); await sleep(1500); };
+  const save = async () => { await vclick('button[id$="-save"]'); await sleep(1200); };
 
   // ==== STEPS (file names are referenced from README.md) ====
   // The Data library first, while it lists no project data.
@@ -58,7 +59,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await p.click(`button[id$="sample_${sample}"]`); await sleep(2800);
     await nav('wiz-' + wizard); await sleep(800);
     for (const [variable, role] of roles) await assign(variable, role);
-    await next(); await next(); await next(); await sleep(3000);   // autosave
+    await preview(); await save(); await sleep(3000);   // autosave
   }
 
   // The iris project is the one followed through the rest of the tour.
@@ -76,13 +77,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await assign('Sepal.Width', 'predictors');
   await shot('04-wizard-variables');
 
-  await next(); await next(); await next(); await sleep(1500);
+  await preview();
   await p.evaluate(() => { const t = [...document.querySelectorAll('.tab-btn')].filter(e => e.offsetParent); t[1] && t[1].click(); });
   // bring the whole plot into view
   await sleep(700);
   await p.evaluate(() => [...document.querySelectorAll('.tab-btn')].find(e => e.offsetParent).scrollIntoView({ block: 'start' }));
   await p.evaluate(() => window.scrollBy(0, -20));
   await shot('06-regression-plot');
+  await save();                            // adds it to the chapter
 
   await nav('project'); await sleep(800);
   await shot('07-project');

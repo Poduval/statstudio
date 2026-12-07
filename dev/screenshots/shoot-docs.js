@@ -36,6 +36,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (opts.full) {
       // tall page: hide the sticky wizard footer, cap the height
       await p.addStyleTag({ content: '.wiz-foot{display:none !important}' }).then(h => h.evaluate(e => { window.__ft = e; }));
+      // Preview scrolls the page; start at the top so the sticky header is not captured mid-page
+      await p.evaluate(() => window.scrollTo(0, 0)); await sleep(400);
       const h = await p.evaluate(() => document.documentElement.scrollHeight);
       await p.screenshot({ path: file, captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1400, height: Math.min(h, opts.full) } });
       await p.evaluate(() => window.__ft && window.__ft.remove());
@@ -52,7 +54,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await vclick(`.chip-list .chip[data-var="${variable}"]`); await sleep(200);
     await vclick(`.role-slot[data-role="${role}"]`); await sleep(300);
   };
-  const next = async () => { await vclick('.wiz-next'); await sleep(1200); };
+  const preview = async () => { await vclick('button[id$="-preview"]'); await sleep(1500); };
+  const save = async () => { await vclick('button[id$="-save"]'); await sleep(1200); };
   const tab = async i => { await p.evaluate(n => { const t = [...document.querySelectorAll('.tab-btn')].filter(e => e.offsetParent); t[n] && t[n].click(); }, i); await sleep(700); };
   // Set a select or text input by its input id.
   const setOpt = async (id, val) => {
@@ -93,11 +96,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         if (e.selectize) e.selectize.setValue('t2'); else { e.value = 't2'; e.dispatchEvent(new Event('change', { bubbles: true })); } });
       await sleep(300);
     }
-    await next(); await next(); await next(); await sleep(1500);
+    await preview();
     // two of these runs are also the article's results pictures
     if (wizard === 'anova') await shot('anova-3-results', { full: 2400 });
     if (wizard === 'tests') await shot('tests-3-results', { full: 2400 });
-    await sleep(2500);                                   // autosave
+    await save(); await sleep(2500);                     // autosave
   }
 
   // --- iris: analyses, project and home page ----------------------------
@@ -107,20 +110,23 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await nav('wiz-descriptives');
   await assign('Sepal.Length', 'vars'); await assign('Petal.Length', 'vars'); await assign('Petal.Width', 'vars');
   await assign('Species', 'group');
-  await next(); await next(); await next(); await sleep(1200);
+  await preview();
   await shot('descriptives-4-results', { full: 2400 });
+  await save();
 
   await nav('wiz-regression');
   await assign('Petal.Length', 'response');
   await assign('Sepal.Length', 'predictors'); await assign('Sepal.Width', 'predictors'); await assign('Species', 'predictors');
   await shot('regression-1-variables');
-  await next(); await next(); await next(); await sleep(1500);
+  await preview();
   await shot('regression-4-results', { full: 2400 });
+  await save();
 
   await nav('wiz-clustering');
   for (const v of ['Sepal.Length', 'Sepal.Width', 'Petal.Length', 'Petal.Width']) await assign(v, 'vars');
-  await next(); await next(); await next(); await sleep(1500);
+  await preview();
   await tab(1); await shot('clustering-4-scatter', { full: 1500 });
+  await save();
 
   await nav('project'); await sleep(800);
   await shot('project-full', { full: 1900 });
@@ -150,8 +156,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   await nav('wiz-visualisation');
   await assign('Sepal.Length', 'x'); await assign('Petal.Length', 'y'); await assign('Species', 'group');
-  await next(); await next(); await next(); await sleep(1500);
+  await preview();
   await tab(1); await shot('visualisation-3-plot', { full: 1500 });
+  await save();
   await nav('report'); await sleep(1500);
   await shot('report-preview', { wait: 3000 });
 
