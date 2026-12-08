@@ -349,8 +349,9 @@
       pre.innerHTML = "<code>" + highlightLines(own) + "</code>";
       sec.appendChild(pre);
     }
-    var item = { id: id, level: n.level, kind: n.kind, tag: tag + (m ? " " + m[1] : ""),
-                 title: sum.querySelector(".code-sec-title").textContent };
+    var ttl = sum.querySelector(".code-sec-title").textContent;
+    var item = { id: id, level: n.level, kind: n.kind, tag: tag + (m ? " " + m[1] : ""), title: ttl,
+                 same: m && ttl === tag + " " + m[1] };
     toc.push(item);
     n.kids.forEach(function (k) { sec.appendChild(renderNode(k, toc, idPrefix, counter)); });
     return sec;
@@ -392,7 +393,7 @@
         var a = document.createElement("a");
         a.href = "#" + t.id;
         a.className = "code-toc-" + t.kind + (t.level === 2 ? " is-sub" : "");
-        a.textContent = t.tag + ": " + t.title;
+        a.textContent = t.same ? t.tag : t.tag + ": " + t.title;
         a.title = a.textContent;
         a.addEventListener("click", function (e) {
           e.preventDefault();

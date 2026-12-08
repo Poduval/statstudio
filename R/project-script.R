@@ -251,7 +251,8 @@ build_script <- function(project, cache = NULL, now = Sys.time()) {
     }
   }
   closing <- script_note(project@closing, "Closing remarks")
-  out <- c(out, if (length(closing)) c("", closing), "", "# End of script")
+  out <- c(out, "", script_banner("SECTION: End of script"), closing, if (length(closing)) "",
+           "# End of script")
   text <- paste0(paste(out, collapse = "\n"), "\n")
   parsed <- tryCatch(parse(text = text, keep.source = FALSE), error = function(e) e)
   if (inherits(parsed, "error")) {
