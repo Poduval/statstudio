@@ -154,14 +154,29 @@ tidy_library_data <- function(x) {
 
 #' Is the package behind a library data set installed?
 #' @noRd
-library_pkg_ok <- function(pkg) pkg == "datasets" || requireNamespace(pkg, quietly = TRUE)
+library_pkg_ok <- function(pkg) pkg == "datasets" || nzchar(system.file(package = pkg))
 
 #' Load one library data set by id; `NULL` when it is not available.
 #' @noRd
 load_library_dataset <- function(id) {
   spec <- base::Filter(function(s) identical(s[[1L]], id), .dataset_specs)
   if (!length(spec) || !library_pkg_ok(spec[[1L]][[2L]])) return(NULL)
-  tidy_library_data(getExportedValue(spec[[1L]][[2L]], id))
+  pkg <- spec[[1L]][[2L]]
+  # Read the data file without loading the package (loading survival's compiled
+  # code is slow, notably on Windows); fall back to the namespace when the data
+  # set is not stored under its own name.
+  df <- NULL
+  if (pkg != "datasets") {
+    env <- new.env(parent = emptyenv())
+    suppressWarnings(utils::data(list = id, package = pkg, envir = env))
+    if (!exists(id, envir = env, inherits = FALSE)) {
+      db <- file.path(system.file(package = pkg), "data", "Rdata")
+      if (file.exists(paste0(db, ".rdb"))) try(lazyLoad(db, envir = env, filter = function(n) n == id), silent = TRUE)
+    }
+    if (exists(id, envir = env, inherits = FALSE)) df <- get(id, envir = env)
+  }
+  if (is.null(df)) df <- getExportedValue(pkg, id)
+  tidy_library_data(df)
 }
 
 .library_cache <- new.env(parent = emptyenv())
