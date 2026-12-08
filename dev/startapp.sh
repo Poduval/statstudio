@@ -1,9 +1,9 @@
 #!/bin/sh
-# Install statstudio from this checkout (replacing any installed copy) and
-# open STATS Studio in the browser.
+# Install the latest statstudio from this checkout (replacing any installed
+# copy), load it and start STATS Studio in the browser.
 #
-#   dev/run-app.sh          # any free port
-#   dev/run-app.sh 4321     # a fixed port
+#   dev/startapp.sh          # any free port
+#   dev/startapp.sh 4321     # a fixed port
 #
 # Stop the app with Ctrl+C.
 set -eu
