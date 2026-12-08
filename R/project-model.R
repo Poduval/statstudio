@@ -346,7 +346,7 @@ project_duplicate_chapter <- function(project, chapter_id, title = NULL) {
 hash_text <- function(lines) {
   f <- tempfile()
   on.exit(unlink(f))
-  writeLines(enc2utf8(as.character(lines)), f, useBytes = TRUE)
+  writeBin(bytes, f)
   unname(tools::md5sum(f))
 }
 
@@ -362,3 +362,9 @@ hash_data <- function(df) {
 hash_object <- function(x) {
   hash_text(deparse(x, control = c("keepNA", "keepInteger", "niceNames", "showAttributes")))
 }
+  bytes <- if (length(lines)) {
+    charToRaw(paste0(paste(enc2utf8(as.character(lines)), collapse = "\n"), "\n"))
+  } else raw(0)
+  if ("bytes" %in% names(formals(tools::md5sum))) {
+    return(unname(tools::md5sum(bytes = bytes)))
+  }

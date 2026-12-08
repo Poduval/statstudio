@@ -1,3 +1,12 @@
+# statstudio (development version)
+
+* **Faster on Windows.** Cache keys and data fingerprints are now hashed in
+  memory (R >= 4.5) instead of through a temporary file per hash, which was slow
+  where antivirus scans every new file. The Data library reads MASS and survival
+  data without loading the packages, so the catalogue builds about four times
+  faster. Fingerprints no longer depend on the platform's line endings, so
+  projects saved on Windows and macOS agree.
+
 # statstudio 0.2.1
 
 * **A calmer Home page.** The five big total tiles are one line ("3 projects ·
