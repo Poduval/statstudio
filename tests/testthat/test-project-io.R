@@ -104,3 +104,25 @@ test_that("saving never destroys the previous file when it fails", {
   expect_length(list.files(dirname(f), pattern = "^\\.ssproj-"), 0L)
   expect_error(save_project(p, file.path(tempfile(), "x.ssproj")), "does not exist")
 })
+
+test_that("saving reuses the encoded data and still writes valid files", {
+  df <- data.frame(x = c(1, 2, NA), g = c("a", "b", "c"))
+  p <- Project(df, name = "odd \"@@DATA@@\" name", data_name = "d")
+  for (compress in c(TRUE, FALSE)) {
+    f <- withr::local_tempfile()
+    save_project(p, f, compress = compress)
+    first <- load_project(f)
+    p2 <- p
+    p2@name <- "renamed"
+    save_project(p2, f, compress = compress)   # data part comes from the cache
+    second <- load_project(f)
+    expect_equal(first@name, p@name)
+    expect_equal(second@name, "renamed")
+    expect_equal(second@data, df)
+  }
+  # a changed data frame is not served from the cache
+  p3 <- Project(data.frame(y = 1:2), name = "n", data_name = "d")
+  f <- withr::local_tempfile()
+  save_project(p3, f)
+  expect_equal(load_project(f)@data, data.frame(y = 1:2))
+})

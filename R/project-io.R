@@ -126,9 +126,10 @@ decode_data <- function(x) {
 #' Turn a `Project` into a plain list that can be written as JSON.
 #'
 #' @param project A `Project`.
+#' @param data The encoded data (a placeholder when it is spliced in later).
 #' @return A list (schema version `.project_schema_version`).
 #' @noRd
-project_to_list <- function(project) {
+project_to_list <- function(project, data = encode_data(project@data)) {
   item_out <- function(it) {
     list(id = I(it@id), type = I(it@type), analysis_id = I(it@analysis_id),
          title = I(it@title), text = I(it@text), roles = encode_value(it@roles),
@@ -156,7 +157,7 @@ project_to_list <- function(project) {
       list(type = I(s@type), output = I(s@output), params = encode_value(s@params))
     }),
     intro = I(project@intro), closing = I(project@closing),
-    data = encode_data(project@data),
+    data = data,
     chapters = lapply(project@chapters, chapter_out)
   )
 }
@@ -214,13 +215,20 @@ save_project <- function(project, path, compress = TRUE) {
   if (!dir.exists(dirname(path))) {
     stop(sprintf("The folder \"%s\" does not exist.", dirname(path)), call. = FALSE)
   }
-  json <- jsonlite::toJSON(project_to_list(project), auto_unbox = TRUE,
-                           null = "null", na = "null", digits = NA)
+  parts <- project_json_parts(project, compress)
   tmp <- tempfile(pattern = ".ssproj-", tmpdir = dirname(path))
   on.exit(unlink(tmp), add = TRUE)
-  con <- if (compress) gzfile(tmp, "wb") else file(tmp, "wb")
-  tryCatch(writeBin(charToRaw(enc2utf8(as.character(json))), con),
-           finally = close(con))
+  write_text <- function(txt, mode) {
+    con <- if (compress) gzfile(tmp, mode) else file(tmp, mode)
+    tryCatch(writeBin(charToRaw(enc2utf8(txt)), con), finally = close(con))
+  }
+  # Three parts: text before the data, the data, text after it. A gzip file may
+  # be several members in a row, so the (large, rarely changing) data member
+  # is compressed once and reused by the next save.
+  write_text(parts$head, "wb")
+  con <- file(tmp, "ab")
+  tryCatch(writeBin(parts$data, con), finally = close(con))
+  write_text(parts$tail, "ab")
   if (!file.rename(tmp, path)) {
     if (!file.copy(tmp, path, overwrite = TRUE)) {
       stop(sprintf("Could not write \"%s\".", path), call. = FALSE)
@@ -231,6 +239,42 @@ save_project <- function(project, path, compress = TRUE) {
 
 #' Read a project file (gzip-compressed or plain).
 #'
+.data_part_cache <- new.env(parent = emptyenv())
+
+#' The project JSON split around its data, with the data part cached.
+#'
+#' The cache holds the last data frame (compared with `identical()`), so a
+#' save after an edit that did not touch the data re-encodes only the rest.
+#' @return List: `head` and `tail` (text), `data` (raw bytes, gzip when
+#'   `compress`).
+#' @noRd
+project_json_parts <- function(project, compress = TRUE) {
+  to_json <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE,
+                                      null = "null", na = "null", digits = NA))
+  cache <- .data_part_cache
+  if (is.null(cache$df) || !identical(cache$compress, compress) ||
+      !identical(cache$df, project@data)) {
+    json <- enc2utf8(to_json(encode_data(project@data)))
+    bytes <- if (compress) {
+      f <- tempfile()
+      on.exit(unlink(f), add = TRUE)
+      con <- gzfile(f, "wb")
+      tryCatch(writeBin(charToRaw(json), con), finally = close(con))
+      readBin(f, "raw", file.size(f))
+    } else charToRaw(json)
+    cache$df <- project@data
+    cache$compress <- compress
+    cache$bytes <- bytes
+  }
+  lst <- project_to_list(project, data = "@@DATA@@")
+  text <- to_json(lst)
+  # Split at the data key; an unescaped `"data":` cannot occur inside a string.
+  marker <- "\"data\":\"@@DATA@@\""
+  at <- regexpr(marker, text, fixed = TRUE)
+  pieces <- c(substr(text, 1L, at + 6L), substring(text, at + nchar(marker)))
+  list(head = pieces[[1L]], data = cache$bytes, tail = pieces[[2L]])
+}
+
 #' Warns when the restored data no longer matches the hash stored at save time.
 #' @noRd
 load_project <- function(path) {
