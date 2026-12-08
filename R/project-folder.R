@@ -6,9 +6,22 @@
 #     <name>.RData         the prepared data (object `data`: steps and column types applied)
 #     <name>-report.html   the self-contained report
 #     <name>.qmd           the same report as Quarto (or .Rmd), with its figures/ folder
+#     <name>.Rproj         RStudio project file: double-click to open the folder in RStudio
 #     <name>.csv           only when the data is too large to be embedded in the R code
 #
 # Delivered as one zip so any browser can download it. Pure R, no Shiny.
+
+#' Write a minimal RStudio project file (opens the folder as a project).
+#' @noRd
+write_rproj <- function(path) {
+  writeLines(c(
+    "Version: 1.0", "",
+    "RestoreWorkspace: No", "SaveWorkspace: No", "AlwaysSaveHistory: No", "",
+    "EnableCodeIndexing: Yes", "UseSpacesForTab: Yes", "NumSpacesForTab: 2",
+    "Encoding: UTF-8", "",
+    "RnwWeave: Sweave", "LaTeX: pdfLaTeX"
+  ), path, useBytes = TRUE)
+}
 
 #' Write the project folder into `dir` (created); returns the file names.
 #' @param format `"qmd"` or `"rmd"`: the text version of the report.
@@ -26,10 +39,12 @@ write_project_folder <- function(project, dir, format = c("qmd", "rmd"), cache =
   assign("data", data, envir = env)
   save(list = "data", envir = env, file = file.path(dir, paste0(base, ".RData")))
 
+  write_rproj(file.path(dir, paste0(base, ".Rproj")))
+
   write_report(project, file.path(dir, paste0(base, "-report.html")), cache)
 
   md <- write_markdown_files(project, dir, format, cache)
-  files <- c(paste0(base, ".R"), paste0(base, ".RData"), paste0(base, "-report.html"), md, "figures")
+  files <- c(paste0(base, ".R"), paste0(base, ".RData"), paste0(base, ".Rproj"), paste0(base, "-report.html"), md, "figures")
 
   if (!script_embeds_data(project)) {
     csv <- script_data_file(project)

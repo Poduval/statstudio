@@ -11,7 +11,7 @@ test_that("the project folder holds the R code, prepared data, report and Quarto
   write_project_folder_zip(p, zip, "qmd")
   files <- utils::unzip(zip, list = TRUE)$Name
   expect_true(all(startsWith(files, "tooth-growth/")))
-  for (f in c("tooth-growth.R", "tooth-growth.RData", "tooth-growth-report.html", "tooth-growth.qmd")) {
+  for (f in c("tooth-growth.R", "tooth-growth.RData", "tooth-growth.Rproj", "tooth-growth-report.html", "tooth-growth.qmd")) {
     expect_true(paste0("tooth-growth/", f) %in% files, info = f)
   }
   out <- withr::local_tempdir()
@@ -31,7 +31,7 @@ test_that("R Markdown can replace Quarto, and large data brings its CSV along", 
   p <- project_add_chapter(p, "Chapter 1")
   dir <- withr::local_tempdir()
   files <- write_project_folder(p, dir, "rmd")
-  expect_true(all(c("big.R", "big.RData", "big-report.html", "big.Rmd", "big.csv") %in% files))
+  expect_true(all(c("big.R", "big.RData", "big.Rproj", "big-report.html", "big.Rmd", "big.csv") %in% files))
   expect_false("big.qmd" %in% files)
 })
 

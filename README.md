@@ -67,7 +67,7 @@ If the browser does not open automatically, copy the address printed in the cons
 
 ## Tour
 
-**1. Manage your projects.** The app opens on the **Home** page. Keep a separate project for each study or data set: all of them are listed in one table that you can search and sort, with their data, analyses and when they were last saved, under one line of totals. Projects are saved automatically on your computer. Press **Continue** to pick one up where you left it. **Export > Project folder** downloads a folder named after the project with the full R code, the prepared data (`.RData`) and the report (`.html` and `.qmd`); the rest of the **Export** menu has the single formats. A `.ssproj` project file from another computer can be opened here too.
+**1. Manage your projects.** The app opens on the **Home** page. Keep a separate project for each study or data set: all of them are listed in one table that you can search and sort, with their data, analyses and when they were last saved, under one line of totals. Projects are saved automatically on your computer. Press **Continue** to pick one up where you left it. **Export > Project folder** downloads a folder named after the project with the full R code, the prepared data (`.RData`), an RStudio project file (`.Rproj`, double-click to open) and the report (`.html` and `.qmd`); the rest of the **Export** menu has the single formats. A `.ssproj` project file from another computer can be opened here too.
 
 ![Home page listing several projects, each with its data, analyses and Continue and Export buttons](https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/01-landing.png)
 

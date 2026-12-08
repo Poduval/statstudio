@@ -60,6 +60,7 @@ Apart from the report formats on the Report tab, saving and exporting is done fr
 
 * `<name>.R`: the full R code (base R only).
 * `<name>.RData`: the prepared data (after your preparation steps and column types), as the object `data`.
+* `<name>.Rproj`: an RStudio project file; double-click it to open the folder as a project in RStudio.
 * `<name>-report.html`: the self-contained report.
 * `<name>.qmd`: the same report as Quarto, with its `figures/` folder. Use the other Export entries for R Markdown (`.Rmd`) instead.
 * `<name>.csv`: only for large data sets, which the R code reads from a file instead of embedding.
