@@ -1,5 +1,40 @@
 # statstudio (development version)
 
+* **Three-pane analysis wizard.** Variables on the left, the variable slots and
+  options in the middle, the live result on the right; each pane scrolls on
+  its own and the explanatory paragraphs moved into the (i) tips.
+
+* **Update automatically, or on request.** The Analyses page has an "Update
+  automatically" switch (on by default; off by default for data with more
+  than 200,000 rows). Off, nothing is recalculated by itself: analyses whose
+  settings or data changed stay on screen marked "Outdated", and "Update
+  results" (or "Refresh" on one card) recalculates them. The Explore tab then
+  draws its chart when you press "Draw chart". The choice is saved with the
+  project; older project files open as before.
+
+* **Open the project folder in RStudio.** The downloaded project folder now
+  contains an `.Rproj` file; double-click it to open the folder as an RStudio
+  project.
+
+* **Cleaner home page.** "How it works" is now a process diagram (New project,
+  Add data, Prepare, Analyse, Export). Your projects sit on the left, each with
+  an Open button and a three-dot menu (exports, view R code, duplicate,
+  delete). "What you can do" is a scrolling gallery with two cards per row and
+  filter chips for the goals (Describe, Compare groups, ...) and the project
+  features.
+
+* **Faster project page.** Analyses are only calculated while the project page
+  is open. A chapter calculates its first three analyses at once; the others
+  show a placeholder and are calculated when you scroll to them (or press
+  "Compute now"). Editing a note, a title or a plot option no longer
+  recalculates the other analyses. After a change to the data (a type, a
+  preparation step) only the analyses you can see are calculated again.
+
+* The autosave no longer rewrites a project that is already saved (for
+  example right after opening it), and the Explore tab draws a random sample
+  (50,000 rows, with a note) for scatter plots of very large data; counts,
+  histograms and box plots still use every row.
+
 * **Choose what an analysis shows.** Under the preview, "Include in the
   project and report" lists the parts of the result: conclusion, warnings,
   methods text, every table and every plot. Untick what you do not need; it
