@@ -40,7 +40,7 @@ Build this table once, from the code, then check every document against it.
 | R <-> JS message and input names | `grep -rn "sendCustomMessage\|addCustomMessageHandler\|setInputValue" R inst` |
 | CSS/JS files | `ls inst/stat-studio/www/css inst/stat-studio/www/js` and how `R/studio-ui.R` loads them |
 | Skills and rules | `ls .claude/skills .claude/rules`, each `description:` line |
-| Commands used in docs | `dev/build.R`, `dev/run-app.sh`, `.github/workflows/*.yaml` |
+| Commands used in docs | `dev/build.R`, `dev/startapp.sh`, `.github/workflows/*.yaml` |
 | Tests | `ls tests/testthat` |
 | Built-in data sets and feature list | `R/core-datasets.R`, the analysis specs, `.ssproj`/export formats in `R/project-*.R` |
 | Test/check status | `devtools::test()` result (only if a doc quotes numbers) |

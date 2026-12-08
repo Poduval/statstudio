@@ -141,7 +141,7 @@ After each batch of removals: `devtools::load_all()` and `devtools::test()`. A r
 - Package size: `R CMD build` tarball size and `du -sh inst/stat-studio/www` - flag bundled assets > 1 MB.
 - Secrets and personal data: grep for `password`, `token`, `api[_-]?key`, `secret`, absolute paths like `/Users/`, e-mail addresses other than the `cre` in `DESCRIPTION`. Remove hard-coded absolute paths from code, docs and scripts.
 - Line endings and encoding: no CRLF in tracked text files, all files UTF-8 (`file --mime-encoding`), non-ASCII characters in `R/` only as `\u` escapes (check says "non-ASCII characters").
-- Executable bits: only scripts like `dev/run-app.sh` are executable (`git ls-files -s | grep ^100755`).
+- Executable bits: only scripts like `dev/startapp.sh` are executable (`git ls-files -s | grep ^100755`).
 - Trailing whitespace and missing final newline in text files (`git diff --check` after changes, plus `grep -rn ' $' R`).
 - NEWS/version/README install line in sync (`/check-package` covers this in full; run it as the last step).
 
