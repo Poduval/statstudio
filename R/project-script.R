@@ -62,6 +62,13 @@ script_comment <- function(text, prefix = "# ", width = 78L) {
   strwrap(text, width = width, prefix = prefix)
 }
 
+# A heading banner: a rule, the title, a rule. "=" rules mark sections and
+# chapters, "-" rules mark analyses. The code viewer of the app reads these.
+script_banner <- function(title, char = "=", width = 78L) {
+  rule <- paste0("# ", strrep(char, width - 2L))
+  c(rule, paste0("# ", script_oneline(title)), rule)
+}
+
 # One-line version of a user string, safe inside a comment.
 script_oneline <- function(x) trimws(gsub("[\r\n]+", " ", as.character(x)))
 
@@ -99,13 +106,13 @@ script_data_lines <- function(project, embed_limit = 20000L) {
     text <- paste(csv, collapse = "\n")
     dashes <- "-"
     while (grepl(paste0(")", dashes, "\""), text, fixed = TRUE)) dashes <- paste0(dashes, "-")
-    c("## ---- Data ----------------------------------------------------------------",
+    c(script_banner("SECTION: Data"),
       sprintf("# The data set is embedded below (%s rows, %d columns).",
               format(nrow(df), big.mark = ","), ncol(df)),
       sprintf("data <- read.csv(text = r\"%s(%s)%s\",", dashes, text, dashes),
       "                 check.names = FALSE, stringsAsFactors = FALSE)")
   } else {
-    c("## ---- Data ----------------------------------------------------------------",
+    c(script_banner("SECTION: Data"),
       "# The data set is large, so it is read from a file. Keep that .csv next to this",
       sprintf("# script (it is in the saved project folder; %s rows, %d columns).",
               format(nrow(df), big.mark = ","), ncol(df)),
@@ -135,7 +142,7 @@ script_type_lines <- function(raw, typed) {
       out <- c(out, sprintf("%s <- as.numeric(%s)", col, col))
     }
   }
-  if (length(out)) c("# Column types as set in STATS Studio", out) else character()
+  if (length(out)) c(script_banner("SECTION: Column types", "-"), out) else character()
 }
 
 # ---- row filters -----------------------------------------------------------
@@ -190,7 +197,8 @@ build_script <- function(project, cache = NULL, now = Sys.time()) {
     "#",
     "# Uses base R only (stats, graphics, utils). Statistical results match the app;",
     "# plots are simplified base-graphics versions of the figures in the app.",
-    "# Run it top to bottom, or one section at a time.",
+    "# Run it top to bottom, or one section at a time. Layout: Data, then",
+    "# (optional) data preparation, then each chapter with its analyses.",
     "",
     script_data_lines(project), "",
     script_type_lines(project@data, apply_types(project@data, project@overrides)), "",
@@ -203,7 +211,7 @@ build_script <- function(project, cache = NULL, now = Sys.time()) {
     name <- sprintf("chapter_%d", i)
     cd <- chapter_data(project, ch, base)
     out <- c(out, "",
-             sprintf("## ---- Chapter %d: %s %s", i, script_oneline(ch@title), strrep("-", 4L)),
+             script_banner(sprintf("CHAPTER %d: %s", i, script_oneline(ch@title))),
              if (length(cd$problems) || cd$n_kept == 0L) {
                script_comment(paste("This chapter is skipped:", if (length(cd$problems)) {
                  paste(cd$problems, collapse = " ") } else "its filter leaves no rows."))
@@ -220,7 +228,7 @@ build_script <- function(project, cache = NULL, now = Sys.time()) {
       }
       analysis <- get_analysis(it@analysis_id)
       title <- if (nzchar(it@title)) it@title else if (is.null(analysis)) it@analysis_id else analysis@title
-      out <- c(out, "", sprintf("# ---- %d.%d %s", i, j, script_oneline(title)),
+      out <- c(out, "", script_banner(sprintf("ANALYSIS %d.%d: %s", i, j, script_oneline(title)), "-"),
                script_note(it@text))
       res <- resolve_item(project, ch@id, it@id, cache, base = base)
       if (res$status != "ok") {

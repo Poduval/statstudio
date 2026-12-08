@@ -427,7 +427,7 @@ script_step_lines <- function(step, df) {
 #' @noRd
 script_prep_lines <- function(project) {
   if (!length(project@steps)) return(character())
-  out <- c("## ---- Data preparation ----------------------------------------------------",
+  out <- c(script_banner("SECTION: Data preparation"),
            "# Steps added in STATS Studio. They run before every analysis below.")
   # collected in an environment, so the visitor needs no `<<-`
   acc <- new.env(parent = emptyenv())

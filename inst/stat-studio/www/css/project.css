@@ -97,6 +97,46 @@
 .code-actions .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-2); font-size: 1.2rem; line-height: 1; cursor: pointer; }
 .code-actions .icon-btn:hover { background: var(--surface-2); }
 .code-body { margin: 0; padding: 16px; overflow: auto; background: var(--surface-2); font-family: var(--mono); font-size: .82rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+.code-panel { height: min(900px, 100%); }
+.code-text-btn { height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-2); font: inherit; font-size: .82rem; cursor: pointer; }
+.code-text-btn:hover { background: var(--surface-2); }
+.code-main { display: grid; grid-template-columns: 230px minmax(0, 1fr); flex: 1; min-height: 0; }
+.code-main.no-toc { grid-template-columns: minmax(0, 1fr); }
+.code-toc { display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; overflow: auto; border-right: 1px solid var(--border); background: var(--surface); font-size: .8rem; }
+.code-toc a { display: block; padding: 5px 8px; border-radius: var(--radius-sm); color: var(--text-2); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code-toc a:hover { background: var(--surface-2); color: var(--text); }
+.code-toc a.is-sub { padding-left: 22px; font-size: .76rem; }
+.code-toc a.code-toc-chapter, .code-toc a.code-toc-section { font-weight: 600; color: var(--text); }
+.code-scroll { overflow: auto; padding: 14px 16px 24px; background: var(--surface-2); display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+.code-scroll .code-body { padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow-x: auto; }
+.code-scroll .code-intro { color: var(--text-2); }
+.code-sec { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.code-sec > summary { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; list-style: none; font-weight: 600; }
+.code-sec > summary::-webkit-details-marker { display: none; }
+.code-sec > summary::before { content: "\25B8"; color: var(--text-2); font-size: .8rem; transition: transform .12s; }
+.code-sec[open] > summary::before { transform: rotate(90deg); }
+.code-sec-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code-tag { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.code-sec-chapter > summary { background: var(--surface-2); font-size: 1.02rem; border-bottom: 1px solid var(--border); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.code-sec-chapter > summary .code-tag { background: var(--accent-soft); color: var(--text); }
+.code-sec-chapter { border-width: 1.5px; }
+.code-sec-chapter > .code-sec, .code-sec-chapter > .code-body { margin: 10px 12px; }
+.code-sec-analysis > summary { font-size: .92rem; }
+.code-sec > .code-body { margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: var(--surface); }
+.code-sec-chapter > .code-body { margin: 10px 12px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.code-sec-copy { display: inline-flex; padding: 4px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); cursor: pointer; }
+.code-sec-copy:hover { background: var(--surface-2); color: var(--text); }
+.tok-c { color: #6b7280; font-style: italic; }
+.tok-s { color: #0f7b4f; }
+.tok-n { color: #b45309; }
+.tok-k { color: #9333ea; font-weight: 600; }
+.tok-f { color: #1d4ed8; }
+[data-theme="dark"] .tok-c { color: #9ca3af; }
+[data-theme="dark"] .tok-s { color: #6ee7b7; }
+[data-theme="dark"] .tok-n { color: #fbbf24; }
+[data-theme="dark"] .tok-k { color: #c4b5fd; }
+[data-theme="dark"] .tok-f { color: #93c5fd; }
+@media (max-width: 720px) { .code-main { grid-template-columns: minmax(0, 1fr); } .code-toc { display: none; } }
 
 /* Projects dashboard (landing page) and the project chip in the top bar */
 .projects { margin: 0 0 8px; }

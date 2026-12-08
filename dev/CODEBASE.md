@@ -178,7 +178,7 @@ Where each piece is consumed:
 | `Analysis@options_ui(opt)` | wizard Options section; ids become `opt_<name>`, collected into `opts` |
 | `Analysis@plot_options_ui(popt)` | wizard Preview section; ids become `popt_<name>`, reach plots as `popts` |
 | `Analysis@run` | `resolve_item()` on a draft item (preview) and `mod_wizard_server`'s Save |
-| `Analysis@script` | `project-script.R` (Export > View R code, shown in a dialog with a copy icon: `studio:code` message) |
+| `Analysis@script` | `project-script.R` (Export > View R code, shown in a dialog with outline, collapsible parts and highlighting, built in `studio.js` from the banner headings `script_banner()` writes: `studio:code` message) |
 | `Analysis@info` | `analysis_info_button()` / `analysis_info_dialog()` (`ui-analysis-info.R`): (i) button + `<dialog>` in the wizard header; texts live in `analysis-info.R`; open/close in `studio.js` |
 | `Analysis@method_help` | `mod_wizard_server` (`output$method_help`, Options section) -> `method_help_ui()` (`ui-analysis-info.R`) -> `r_doc_text()` |
 | `AnalysisResult` | `mod-wizard-results.R` (tabs, tables, plot renderers, CSV/PNG downloads, the copyable "Methods text" block from `@methods`) |

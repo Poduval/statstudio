@@ -244,6 +244,118 @@
     });
   }
 
+  // ---- R code viewer: sections, chapters and analyses, highlighted --------
+  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  var TOKEN = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+\.?\d*(?:[eE][+-]?\d+)?\b)|(\b(?:function|if|else|for|while|repeat|break|next|TRUE|FALSE|NULL|NA|NA_real_|NA_integer_|NA_character_|Inf)\b)|(`[^`]*`|[A-Za-z.][\w.]*(?=\())/g;
+
+  function highlightLine(line) {
+    var out = "", last = 0, m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(line)) !== null) {
+      out += esc(line.slice(last, m.index));
+      var cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "n" : m[4] ? "k" : "f";
+      out += '<span class="tok-' + cls + '">' + esc(m[0]) + "</span>";
+      last = m.index + m[0].length;
+    }
+    return out + esc(line.slice(last));
+  }
+
+  // Highlighted HTML of a block of lines; embedded raw strings (the data) stay plain.
+  function highlightLines(lines) {
+    var raw = null;
+    return lines.map(function (line) {
+      if (raw !== null) {
+        if (line.indexOf(raw) !== -1) { raw = null; return highlightLine(line); }
+        return esc(line);
+      }
+      var st = /r"(-*)\(/.exec(line);
+      if (st && line.indexOf(")" + st[1] + '"', st.index) === -1) {
+        raw = ")" + st[1] + '"';
+        return esc(line);
+      }
+      return highlightLine(line);
+    }).join("\n");
+  }
+
+  // Split the script at its banners: rule, "# TITLE", rule ("=" sections/chapters, "-" analyses).
+  function parseCode(code) {
+    var lines = code.replace(/\n$/, "").split("\n");
+    var root = { level: 0, title: "", lines: [], kids: [] };
+    var cur = root, chapter = null;
+    var rule = /^# (=|-)\1{20,}$/;
+    for (var i = 0; i < lines.length; i++) {
+      var r = rule.exec(lines[i]);
+      if (r && i + 2 < lines.length && /^# \S/.test(lines[i + 1]) && lines[i + 2] === lines[i]) {
+        var title = lines[i + 1].slice(2);
+        var kind = (/^(SECTION|CHAPTER|ANALYSIS)(?: [\d.]+)?:\s*/.exec(title) || [null, "SECTION"])[1];
+        var node = { level: r[1] === "=" ? 1 : 2, kind: kind.toLowerCase(), lines: [], kids: [],
+                     title: title };
+        if (node.level === 1) { root.kids.push(node); chapter = node.kind === "chapter" ? node : null; }
+        else (chapter || root).kids.push(node);
+        cur = node;
+        i += 2;
+        continue;
+      }
+      cur.lines.push(lines[i]);
+    }
+    return root;
+  }
+
+  function trimBlank(lines) {
+    var a = 0, b = lines.length;
+    while (a < b && !lines[a].trim()) a++;
+    while (b > a && !lines[b - 1].trim()) b--;
+    return lines.slice(a, b);
+  }
+
+  function nodeText(n) {
+    return trimBlank(n.lines).concat(n.kids.map(nodeText)).join("\n\n");
+  }
+
+  var COPY_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/>' +
+    '<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+
+  function copyWithToast(text, msg) {
+    copyText(text).then(
+      function () { S.toast(msg, "success"); },
+      function () { S.toast("Could not copy. Select the code and copy it manually.", "error"); });
+  }
+
+  function renderNode(n, toc, idPrefix, counter) {
+    var id = idPrefix + (counter.n++);
+    var sec = document.createElement("details");
+    sec.className = "code-sec code-sec-" + n.kind;
+    sec.id = id;
+    sec.open = !/^SECTION: (Data|Column types)$/.test(n.title);
+    var sum = document.createElement("summary");
+    var label = n.title.replace(/^(SECTION|CHAPTER|ANALYSIS)(?= [\d.]+:|:)\s*/, "");
+    var tag = n.kind === "section" ? "Section" : n.kind === "chapter" ? "Chapter" : "Analysis";
+    var m = /^(?:\w+)\s+([\d.]+):\s*(.*)$/.exec(n.title);
+    sum.innerHTML = '<span class="code-tag">' + tag + (m ? " " + esc(m[1]) : "") + '</span>' +
+      '<span class="code-sec-title"></span>' +
+      '<button type="button" class="code-sec-copy" title="Copy this part" aria-label="Copy this part">' + COPY_SVG + '</button>';
+    sum.querySelector(".code-sec-title").textContent = m ? m[2] : label.replace(/^:\s*/, "");
+    sum.querySelector(".code-sec-copy").addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      copyWithToast(nodeText(n), "Copied: " + sum.querySelector(".code-sec-title").textContent);
+    });
+    sec.appendChild(sum);
+    var own = trimBlank(n.lines);
+    if (own.length) {
+      var pre = document.createElement("pre");
+      pre.className = "code-body";
+      pre.innerHTML = "<code>" + highlightLines(own) + "</code>";
+      sec.appendChild(pre);
+    }
+    var item = { id: id, level: n.level, kind: n.kind, tag: tag + (m ? " " + m[1] : ""),
+                 title: sum.querySelector(".code-sec-title").textContent };
+    toc.push(item);
+    n.kids.forEach(function (k) { sec.appendChild(renderNode(k, toc, idPrefix, counter)); });
+    return sec;
+  }
+
   S.showCode = function (title, code) {
     var old = document.querySelector(".code-dialog");
     if (old) old.remove();
@@ -252,22 +364,62 @@
     wrap.innerHTML =
       '<div class="code-panel" role="dialog" aria-modal="true" aria-label="R code">' +
       '<div class="code-head"><h3></h3><span class="code-actions">' +
-      '<button type="button" class="icon-btn code-copy" title="Copy all code" aria-label="Copy all code">' +
-      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/>' +
-      '<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>' +
-      '<button type="button" class="icon-btn code-close" title="Close" aria-label="Close">\u00d7</button>' +
-      '</span></div><pre class="code-body"><code></code></pre></div>';
+      '<button type="button" class="code-text-btn code-fold" aria-label="Collapse all parts">Collapse all</button>' +
+      '<button type="button" class="icon-btn code-copy" title="Copy all code" aria-label="Copy all code">' + COPY_SVG.replace(/16/g, "18") + '</button>' +
+      '<button type="button" class="icon-btn code-close" title="Close" aria-label="Close">×</button>' +
+      '</span></div><div class="code-main"><nav class="code-toc" aria-label="Outline"></nav>' +
+      '<div class="code-scroll"></div></div></div>';
     wrap.querySelector("h3").textContent = title;
-    wrap.querySelector("code").textContent = code;
+
+    var root = parseCode(code), toc = [], counter = { n: 0 };
+    var scroll = wrap.querySelector(".code-scroll");
+    var head = trimBlank(root.lines);
+    if (head.length) {
+      var intro = document.createElement("pre");
+      intro.className = "code-body code-intro";
+      intro.innerHTML = "<code>" + highlightLines(head) + "</code>";
+      scroll.appendChild(intro);
+    }
+    root.kids.forEach(function (k) { scroll.appendChild(renderNode(k, toc, "code-part-", counter)); });
+    if (!root.kids.length && !head.length) {
+      var plain = document.createElement("pre");
+      plain.className = "code-body"; plain.textContent = code; scroll.appendChild(plain);
+    }
+
+    var nav = wrap.querySelector(".code-toc");
+    if (toc.length > 1) {
+      toc.forEach(function (t) {
+        var a = document.createElement("a");
+        a.href = "#" + t.id;
+        a.className = "code-toc-" + t.kind + (t.level === 2 ? " is-sub" : "");
+        a.textContent = t.tag + ": " + t.title;
+        a.title = a.textContent;
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          var el = wrap.querySelector("#" + t.id);
+          for (var p = el; p && p !== scroll; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+          el.scrollIntoView({ block: "start", behavior: "smooth" });
+        });
+        nav.appendChild(a);
+      });
+    } else {
+      nav.remove();
+      wrap.querySelector(".code-main").classList.add("no-toc");
+    }
+
+    var folded = false;
+    wrap.querySelector(".code-fold").addEventListener("click", function (e) {
+      folded = !folded;
+      wrap.querySelectorAll("details.code-sec").forEach(function (d) { d.open = !folded; });
+      e.currentTarget.textContent = folded ? "Expand all" : "Collapse all";
+      e.currentTarget.setAttribute("aria-label", folded ? "Expand all parts" : "Collapse all parts");
+    });
     function close() { wrap.remove(); document.removeEventListener("keydown", onKey); }
     function onKey(e) { if (e.key === "Escape") close(); }
     wrap.addEventListener("click", function (e) { if (e.target === wrap) close(); });
     wrap.querySelector(".code-close").addEventListener("click", close);
     wrap.querySelector(".code-copy").addEventListener("click", function () {
-      copyText(code).then(
-        function () { S.toast("R code copied to the clipboard.", "success"); },
-        function () { S.toast("Could not copy. Select the code and copy it manually.", "error"); });
+      copyWithToast(code, "R code copied to the clipboard.");
     });
     document.addEventListener("keydown", onKey);
     document.body.appendChild(wrap);
