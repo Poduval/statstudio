@@ -133,7 +133,8 @@ project_to_list <- function(project, data = encode_data(project@data)) {
   item_out <- function(it) {
     list(id = I(it@id), type = I(it@type), analysis_id = I(it@analysis_id),
          title = I(it@title), text = I(it@text), roles = encode_value(it@roles),
-         opts = encode_value(it@opts), popts = encode_value(it@popts))
+         opts = encode_value(it@opts), popts = encode_value(it@popts),
+         hide = I(it@hide))
   }
   chapter_out <- function(ch) {
     list(id = I(ch@id), title = I(ch@title),
@@ -173,7 +174,8 @@ project_from_list <- function(x) {
          title = chr_field(it$title), roles = decode_value(it$roles) %||% list(),
          opts = decode_value(it$opts) %||% list(),
          popts = decode_value(it$popts) %||% list(),
-         text = chr_field(it$text), id = chr_field(it$id))
+         text = chr_field(it$text), id = chr_field(it$id),
+         hide = as.character(unlist(it$hide)))
   })
   chapters <- lapply(x$chapters, function(ch) {
     conds <- lapply(ch$filter$conditions, function(cond) {
@@ -237,8 +239,6 @@ save_project <- function(project, path, compress = TRUE) {
   invisible(normalizePath(path))
 }
 
-#' Read a project file (gzip-compressed or plain).
-#'
 .data_part_cache <- new.env(parent = emptyenv())
 
 #' The project JSON split around its data, with the data part cached.
@@ -275,6 +275,8 @@ project_json_parts <- function(project, compress = TRUE) {
   list(head = pieces[[1L]], data = cache$bytes, tail = pieces[[2L]])
 }
 
+#' Read a project file (gzip-compressed or plain).
+#'
 #' Warns when the restored data no longer matches the hash stored at save time.
 #' @noRd
 load_project <- function(path) {

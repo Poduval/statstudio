@@ -104,6 +104,7 @@ mod_wizard_server <- function(id, analysis, state) {
     # Preview resolves a draft item on a local copy of the project, so nothing
     # is stored until "Save to project".
     run_state <- reactiveVal(list(status = "idle"))
+    hide_state <- reactiveVal(character())   # result parts left out (Item@hide)
     shown_key <- reactiveVal(NULL)  # what the preview on screen was made from
     current_key <- reactive(hash_object(list(roles(), collect("opt_"), target())))
     output$stale <- renderUI({
@@ -121,7 +122,7 @@ mod_wizard_server <- function(id, analysis, state) {
     draft_project <- function(text = "") {
       p <- state$rv$project
       b <- bound()
-      spec <- list(roles = roles(), opts = collect("opt_"), popts = popts())
+      spec <- list(roles = roles(), opts = collect("opt_"), popts = popts(), hide = hide_state())
       if (editing()) {
         p <- do.call(project_update_item, c(list(p, b$chapter, b$item), spec, list(text = text)))
         return(list(project = p, chapter = b$chapter, item = b$item))
@@ -184,6 +185,7 @@ mod_wizard_server <- function(id, analysis, state) {
       session$sendCustomMessage("studio:set-roles", list(root = ns("root"), roles = item@roles))
       send_values("opt_", item@opts)
       send_values("popt_", item@popts)
+      hide_state(item@hide)
       updateTextAreaInput(session, "comment", value = item@text)
       updateActionButton(session, "save", label = "Update item")
       run_state(as_run_state(resolve_item(p, e$chapter, e$item, state$cache, base = state$rv$data)))
@@ -194,6 +196,7 @@ mod_wizard_server <- function(id, analysis, state) {
     # clears the slots)
     observeEvent(state$rv$reset, {
       run_state(list(status = "idle"))
+      hide_state(character())
       shown_key(NULL)
       bound(NULL)
       updateTextAreaInput(session, "comment", value = "")
@@ -206,5 +209,18 @@ mod_wizard_server <- function(id, analysis, state) {
       if (st$status == "ok") wizard_register_outputs(output, analysis, st$result, popts)
     })
     output$results <- renderUI(wizard_results_ui(run_state(), session$ns))
+    # "Include in the project": the boxes are toggles kept in hide_state; the
+    # panel is not redrawn by a toggle (isolate), only by a new result
+    output$include <- renderUI({
+      st <- run_state()
+      req(st$status == "ok")
+      include_ui(st$result, session$ns, isolate(hide_state()))
+    })
+    observeEvent(input$include_toggle, {
+      st <- run_state()
+      req(st$status == "ok", input$include_toggle %in% result_parts(st$result)$key)
+      key <- input$include_toggle
+      hide_state(if (key %in% hide_state()) setdiff(hide_state(), key) else union(hide_state(), key))
+    })
   })
 }

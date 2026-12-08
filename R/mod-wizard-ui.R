@@ -48,6 +48,7 @@ mod_wizard_ui <- function(id, analysis) {
           uiOutput(ns("stale")),
           plot_options_card(analysis@plot_options_ui(popt), popt),
           uiOutput(ns("results")),
+          uiOutput(ns("include")),
           # static, so typing is not interrupted when results redraw; shown
           # only once there are results (wizard.css)
           studio_card(class = "comment-card",

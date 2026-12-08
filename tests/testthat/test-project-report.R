@@ -122,3 +122,39 @@ test_that("markdown, Rmd and qmd exports are zips with the document and figures"
     expect_true(file.exists(file.path(ex, "figures", "figure-01.png")))
   }
 })
+
+test_that("parts an item hides are left out of the page, the report and the Markdown", {
+  p <- report_project()
+  c1 <- p@chapters[[1]]@id
+  i1 <- p@chapters[[1]]@items[[1]]
+  res <- resolve_item(p, c1, i1@id)$result
+  parts <- result_parts(res)
+  expect_true(all(c("summary", "methods") %in% parts$key))
+  expect_true(any(parts$group == "Tables") && any(parts$group == "Plots"))
+
+  full <- build_report(p)
+  expect_match(full, "Figure 1.", fixed = TRUE)
+  p2 <- project_update_item(p, c1, i1@id, hide = parts$key[parts$group %in% c("Plots", "Tables")])
+  html <- build_report(p2)
+  # the hidden item has no figure or table; the other chapter's items still do
+  n_fig <- function(x) lengths(regmatches(x, gregexpr("Figure \\d+\\.", x)))
+  expect_lt(n_fig(html), n_fig(full))
+  expect_lt(nchar(html), nchar(full))
+  expect_match(html, res@summary, fixed = TRUE)
+
+  p3 <- project_update_item(p, c1, i1@id, hide = c("summary", "methods"))
+  expect_no_match(build_report(p3), res@summary, fixed = TRUE)
+
+  # the item's own result and cache key do not change
+  expect_equal(resolve_item(p3, c1, i1@id)$key, resolve_item(p, c1, i1@id)$key)
+
+  # the wizard/page body drops hidden plot tabs
+  body <- as.character(result_body_ui(res, identity, hide = parts$key[parts$group == "Plots"]))
+  expect_no_match(body, "plot-card", fixed = TRUE)
+
+  # saved and restored
+  f <- tempfile(fileext = ".ssproj")
+  on.exit(unlink(f))
+  save_project(p3, f)
+  expect_equal(load_project(f)@chapters[[1]]@items[[1]]@hide, c("summary", "methods"))
+})

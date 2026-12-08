@@ -139,21 +139,22 @@ report_item <- function(project, chapter, item, base, cache, counts) {
       tags$ul(lapply(res$problems, tags$li))), comment))
   }
   r <- res$result
-  if (length(r@methods)) {
+  if (length(r@methods) && "methods" %in% result_shown(r, item@hide)) {
     counts$methods <- c(counts$methods, list(list(
       chapter = chapter@title, analysis = title, text = paste(r@methods, collapse = " "),
       subset = counts$subset)))
   }
+  shown <- result_shown(r, item@hide)
   tagList(
     head,
-    p(class = "conclusion", r@summary),
-    lapply(r@notes, function(n) p(class = "note-line", n)),
-    lapply(seq_along(r@tables), function(i) {
+    if ("summary" %in% shown) p(class = "conclusion", r@summary),
+    if ("notes" %in% shown) lapply(r@notes, function(n) p(class = "note-line", n)),
+    lapply(part_indices(r, "table", shown), function(i) {
       counts$table <- counts$table + 1L
       div(p(class = "caption", strong(sprintf("Table %d.", counts$table)), " ", names(r@tables)[i]),
           results_table(r@tables[[i]], max_rows = 200L))
     }),
-    lapply(seq_along(r@plots), function(i) {
+    lapply(part_indices(r, "plot", shown), function(i) {
       counts$figure <- counts$figure + 1L
       png_key <- if (!is.null(cache)) paste("png", res$key, hash_object(item@popts), i, sep = "|")
       tags$figure(
@@ -162,6 +163,12 @@ report_item <- function(project, chapter, item, base, cache, counts) {
         tags$figcaption(strong(sprintf("Figure %d.", counts$figure)), " ", names(r@plots)[i]))
     }),
     comment)
+}
+
+# Indices of the tables or plots of `r` whose keys are in `shown`.
+part_indices <- function(r, what, shown) {
+  x <- if (what == "table") r@tables else r@plots
+  which(paste0(what, ":", seq_along(x), ":", names(x)) %in% shown)
 }
 
 # One piece of the report. `kind` says what it is; the ids say which part of

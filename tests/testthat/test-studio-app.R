@@ -56,6 +56,25 @@ test_that("wizard previews without touching the project, then saves one item", {
   })
 })
 
+test_that("the wizard saves which parts of the result to include", {
+  state <- studio_state()
+  state$set_data(datasets::ToothGrowth, "ToothGrowth")
+  shiny::testServer(mod_wizard_server,
+                    args = list(analysis = get_analysis("tests"), state = state), {
+    session$setInputs(roles = list(x = list("len"), y = list("supp")), opt_test = "t2",
+                      opt_alternative = "two.sided", opt_mu = 0, opt_conf = 0.95,
+                      opt_var_equal = FALSE, preview = 1)
+    plot_key <- grep("^plot:", result_parts(run_state()$result)$key, value = TRUE)[1]
+    session$setInputs(include_toggle = plot_key)
+    session$setInputs(include_toggle = "summary")
+    session$setInputs(include_toggle = "summary")   # a second click puts it back
+    session$setInputs(include_toggle = "not-a-part")  # unknown keys are ignored
+    session$setInputs(save = 1)
+    item <- shiny::isolate(state$rv$project)@chapters[[1]]@items[[1]]
+    expect_equal(item@hide, plot_key)
+  })
+})
+
 test_that("saving can target another chapter or a new chapter", {
   state <- studio_state()
   state$set_data(datasets::ToothGrowth, "ToothGrowth")
@@ -105,4 +124,29 @@ test_that("overview toggles a column type and rejects impossible conversions", {
     session$setInputs(toggle_type = "s")
     expect_equal(detect_type(state$data()$s), "categorical")
   })
+})
+
+test_that("the project page can hide and show parts of an item", {
+  state <- studio_state()
+  state$set_data(datasets::ToothGrowth, "ToothGrowth")
+  state$update(function(p) {
+    p <- project_add_chapter(p, "One")
+    project_add_item(p, p@chapters[[1]]@id, Item("analysis", "descriptives",
+      roles = list(vars = "len"), opts = list(stats = c("n", "mean"), digits = 2)))
+  })
+  cid <- shiny::isolate(state$rv$project)@chapters[[1]]@id
+  state$set_active(cid)
+  iid <- shiny::isolate(state$rv$project)@chapters[[1]]@items[[1]]@id
+  shiny::testServer(mod_project_server, args = list(state = state), {
+    session$setInputs(item_include = paste0(iid, "|summary"))
+    expect_equal(shiny::isolate(state$rv$project)@chapters[[1]]@items[[1]]@hide, "summary")
+    session$setInputs(item_include = paste0(iid, "|summary"))
+    expect_length(shiny::isolate(state$rv$project)@chapters[[1]]@items[[1]]@hide, 0L)
+  })
+  # the menu lists every part and ticks the shown ones
+  res <- resolve_item(shiny::isolate(state$rv$project), cid, iid)$result
+  it <- Item("analysis", "descriptives", id = "i9", hide = "summary")
+  html <- as.character(item_parts_menu(it, res, identity))
+  expect_match(html, "Show in report (", fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr("<input", html))), nrow(result_parts(res)))
 })

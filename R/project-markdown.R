@@ -134,18 +134,19 @@ build_markdown <- function(project, fig_dir, format = "md", cache = NULL, now = 
       }
       r <- res$result
       fam <- c(fam, list(family_rows(title, j, r)))
-      if (length(r@methods)) {
+      shown <- result_shown(r, it@hide)
+      if (length(r@methods) && "methods" %in% shown) {
         methods <- c(methods, sprintf("**%s, %s.** %s%s", md_heading(ch@title, format), md_heading(title, format),
                                       paste(r@methods, collapse = " "), subset_note))
       }
-      out <- c(out, paste0("**", gsub("\n", " ", r@summary), "**"), "",
-               if (length(r@notes)) c(paste("> ", r@notes), ""))
-      for (k in seq_along(r@tables)) {
+      out <- c(out, if ("summary" %in% shown) c(paste0("**", gsub("\n", " ", r@summary), "**"), ""),
+               if (length(r@notes) && "notes" %in% shown) c(paste("> ", r@notes), ""))
+      for (k in part_indices(r, "table", shown)) {
         ntab <- ntab + 1L
         out <- c(out, sprintf("**Table %d.** %s", ntab, md_esc(names(r@tables)[k])), "",
                  md_table(r@tables[[k]]))
       }
-      for (k in seq_along(r@plots)) {
+      for (k in part_indices(r, "plot", shown)) {
         nfig <- nfig + 1L
         fname <- sprintf("figure-%02d.png", nfig)
         report_plot_png(r@plots[[k]], r, it@popts, file.path(fig_dir, fname))

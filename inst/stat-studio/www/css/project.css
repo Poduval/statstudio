@@ -166,3 +166,11 @@ button.dataset-chip:hover { border-color: var(--accent); }
 .item-comment { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
 .item-comment h3 { margin: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .item-comment .note-md { align-self: stretch; }
+
+/* "Show in report" menu on an analysis card */
+.parts-menu { margin: 0 0 10px; }
+.parts-menu > summary { display: inline-block; cursor: pointer; list-style: none; }
+.parts-menu > summary::-webkit-details-marker { display: none; }
+.parts-list { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line, #d5e4f1); border-radius: 8px; }
+.parts-list .include-opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.parts-list .include-opt .muted { font-size: .75rem; }

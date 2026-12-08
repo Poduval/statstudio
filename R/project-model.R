@@ -15,6 +15,8 @@
 #' @param opts,popts Analysis and plot options, as given to `Analysis@run`
 #'   and the plot functions (a seed, when an analysis has one, lives in `opts`).
 #' @param text Free text, for `type = "note"`.
+#' @param hide Keys of result parts left out of the project page and every
+#'   export (see `result_parts()`); empty keeps everything.
 #' @noRd
 Item <- new_class(
   "Item",
@@ -26,14 +28,15 @@ Item <- new_class(
     roles = class_list,
     opts = class_list,
     popts = class_list,
-    text = class_character
+    text = class_character,
+    hide = class_character
   ),
   constructor = function(type = "analysis", analysis_id = character(), title = "",
                          roles = list(), opts = list(), popts = list(),
-                         text = "", id = "") {
+                         text = "", id = "", hide = character()) {
     new_object(S7_object(), id = id, type = match.arg(type, c("analysis", "note")),
                analysis_id = analysis_id, title = title, roles = roles,
-               opts = opts, popts = popts, text = text)
+               opts = opts, popts = popts, text = text, hide = hide)
   },
   validator = function(self) {
     if (self@type == "analysis" && length(self@analysis_id) != 1L) {
@@ -212,7 +215,7 @@ project_update_item <- function(project, chapter_id, item_id, ...) {
   j <- item_index(ch, item_id)
   item <- ch@items[[j]]
   changes <- list(...)
-  allowed <- c("title", "roles", "opts", "popts", "text")
+  allowed <- c("title", "roles", "opts", "popts", "text", "hide")
   bad <- setdiff(names(changes), allowed)
   if (length(bad)) stop(sprintf("Cannot change: %s.", paste(bad, collapse = ", ")), call. = FALSE)
   for (nm in names(changes)) S7::prop(item, nm) <- changes[[nm]]
@@ -339,11 +342,44 @@ project_duplicate_chapter <- function(project, chapter_id, title = NULL) {
   project
 }
 
+# ---- result parts -------------------------------------------------------
+
+#' The parts of a result a user can include or leave out.
+#'
+#' Keys are stable names (`"summary"`, `"notes"`, `"methods"`, `"table:<name>"`,
+#' `"plot:<name>"`), so they survive a re-run; keys that no longer exist are
+#' ignored.
+#' @param res An `AnalysisResult`.
+#' @return Data frame with `key`, `label`, `group` (Text, Tables, Plots).
+#' @noRd
+result_parts <- function(res) {
+  part <- function(key, label, group) data.frame(key = key, label = label, group = group,
+                                                 stringsAsFactors = FALSE)
+  nm <- function(x) if (length(x)) paste0(seq_along(x), ":", names(x)) else character()
+  rbind(
+    part("summary", "Conclusion", "Text"),
+    if (length(res@notes)) part("notes", "Warnings and notes", "Text"),
+    if (length(res@methods)) part("methods", "Methods text", "Text"),
+    if (length(res@tables)) part(paste0("table:", nm(res@tables)), names(res@tables), "Tables"),
+    if (length(res@plots)) part(paste0("plot:", nm(res@plots)), names(res@plots), "Plots"))
+}
+
+# Keys of the parts of `res` that are shown (all but the item's hidden ones).
+result_shown <- function(res, hide = character()) setdiff(result_parts(res)$key, hide)
+
 # ---- hashing ------------------------------------------------------------
 
 # md5 of text lines. Built from text (not serialize()) so the hash does not
-# depend on the R version that wrote it.
+# depend on the R version that wrote it. Lines are joined with "\n" on every
+# platform. R >= 4.5 hashes the bytes in memory; older R goes through a
+# temporary file (binary mode, so Windows does not turn "\n" into "\r\n").
 hash_text <- function(lines) {
+  bytes <- if (length(lines)) {
+    charToRaw(paste0(paste(enc2utf8(as.character(lines)), collapse = "\n"), "\n"))
+  } else raw(0)
+  if ("bytes" %in% names(formals(tools::md5sum))) {
+    return(unname(tools::md5sum(bytes = bytes)))
+  }
   f <- tempfile()
   on.exit(unlink(f))
   writeBin(bytes, f)
@@ -362,9 +398,3 @@ hash_data <- function(df) {
 hash_object <- function(x) {
   hash_text(deparse(x, control = c("keepNA", "keepInteger", "niceNames", "showAttributes")))
 }
-  bytes <- if (length(lines)) {
-    charToRaw(paste0(paste(enc2utf8(as.character(lines)), collapse = "\n"), "\n"))
-  } else raw(0)
-  if ("bytes" %in% names(formals(tools::md5sum))) {
-    return(unname(tools::md5sum(bytes = bytes)))
-  }

@@ -75,3 +75,11 @@ body.has-selection .role-slot.is-compatible .slot-drop { background: var(--accen
 .wiz-foot .selectize-control, .wiz-foot select { min-width: 190px; }
 .wiz-foot .form-group label { white-space: nowrap; }
 .wiz-foot .save-target { flex: none; }
+
+/* "Include in the project and report" checklist under the preview */
+.include-card h3 { margin: 0 0 4px; }
+.include-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 8px; }
+.include-label { min-width: 56px; font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.include-opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.include-opt input { margin: 0; }
+.build-section:not(:has(.results)) .include-card { display: none; }

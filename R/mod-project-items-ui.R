@@ -11,13 +11,14 @@ move_button <- function(input_id, direction, label, disabled = FALSE, value = di
 # One item of a chapter: header (title, move, edit, remove) and its result or
 # problem. `pos`/`n` disable the arrows at the ends; `editing` swaps a note's
 # text for an editor; `other_chapters` fills the "Move to" menu.
-item_card <- function(item, res, ns, pos = 1L, n = 1L, editing = FALSE, other_chapters = list()) {
+item_card <- function(item, res, ns, pos = 1L, n = 1L, editing = FALSE, other_chapters = list(),
+                      parts_open = FALSE) {
   is_note <- item@type == "note"
   analysis <- if (!is_note) get_analysis(item@analysis_id)
   title <- if (nzchar(item@title)) item@title else if (is_note) "Note" else
     if (is.null(analysis)) item@analysis_id else analysis@title
   body <- switch(res$status,
-    ok = result_body_ui(res$result, ns, prefix = paste0(item@id, "_")),
+    ok = result_body_ui(res$result, ns, prefix = paste0(item@id, "_"), hide = item@hide),
     note = if (editing) note_editor(item, ns) else note_view(item@text),
     incomplete = , filter_error = , empty = , error = div(class = "callout callout-warn", studio_icon("alert", 18),
       div(strong(if (res$status == "error") "This analysis could not be run." else "This item needs attention."),
@@ -50,6 +51,7 @@ item_card <- function(item, res, ns, pos = 1L, n = 1L, editing = FALSE, other_ch
         tags$button(type = "button", class = "icon-btn", `data-set-input` = ns("item_remove"),
                     `data-value` = item@id, `aria-label` = "Remove item", title = "Remove from chapter",
                     `data-confirm` = "Remove this item from the chapter?", studio_icon("trash", 16)))),
+    if (res$status == "ok") item_parts_menu(item, res$result, ns, parts_open),
     body,
     if (!is_note) item_comment(item, ns, editing))
 }
@@ -82,4 +84,22 @@ item_comment <- function(item, ns, editing = FALSE) {
   div(class = if (has) "item-comment" else "item-comment is-empty",
     if (has) tagList(h3("Your notes"), note_view(item@text)),
     button)
+}
+
+# "Show in report" menu of an analysis card: one box per part of the result.
+# Each box sends "<item id>|<part key>" to `item_include`; the menu stays open
+# across the redraw that follows (`open`).
+item_parts_menu <- function(item, res, ns, open = FALSE) {
+  parts <- result_parts(res)
+  shown <- result_shown(res, item@hide)
+  tags$details(class = "parts-menu", open = if (open) NA,
+    tags$summary(class = "btn btn-secondary btn-sm",
+                 sprintf("Show in report (%d of %d)", length(shown), nrow(parts))),
+    div(class = "parts-list", lapply(seq_len(nrow(parts)), function(i) {
+      tags$label(class = "include-opt",
+        tags$input(type = "checkbox", checked = if (parts$key[i] %in% shown) NA,
+                   `data-set-input` = ns("item_include"),
+                   `data-value` = paste0(item@id, "|", parts$key[i])),
+        span(parts$label[i]), span(class = "muted", parts$group[i]))
+    })))
 }

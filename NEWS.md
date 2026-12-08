@@ -1,5 +1,30 @@
 # statstudio (development version)
 
+* **Choose what an analysis shows.** Under the preview, "Include in the
+  project and report" lists the parts of the result: conclusion, warnings,
+  methods text, every table and every plot. Untick what you do not need; it
+  is left out of the project page, the HTML report and the Markdown/Rmd/qmd
+  export (and kept when you edit the analysis later or save and reopen the
+  project). The numbers themselves are unchanged, and p-values of a hidden
+  table still count in the chapter's multiple-testing adjustment. Project
+  files gain an optional `hide` list per item; older files open as before.
+  Every analysis card on the project page has the same choice in its
+  "Show in report" menu, so you can change it without reopening the wizard.
+
+* **Lighter autosave.** The compressed data part of a project file is kept
+  and reused, so an edit that does not change the data only rewrites the small
+  rest (steps, chapters, items). For 50,000 rows x 9 columns a save drops from
+  about 0.34 s to 0.02 s. Files are unchanged for readers.
+
+* **Faster on Windows.** Cache keys and data fingerprints are now hashed in
+  memory (R >= 4.5) instead of through a temporary file per hash, which was slow
+  where antivirus scans every new file. The Data library reads MASS and survival
+  data without loading the packages, so the catalogue builds about four times
+  faster. Fingerprints no longer depend on the platform's line endings, so
+  projects saved on Windows and macOS agree.
+
+# statstudio (development version)
+
 * **Lighter autosave.** The compressed data part of a project file is kept
   and reused, so an edit that does not change the data only rewrites the small
   rest (steps, chapters, items). For 50,000 rows x 9 columns a save drops from

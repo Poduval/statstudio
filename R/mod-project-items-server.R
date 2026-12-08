@@ -44,7 +44,8 @@ project_items_server <- function(input, output, session, state, chapter, edit_ch
     output[[paste0("card_", id)]] <- renderUI({
       s <- st$card()
       req(s)
-      item_card(s$item, s$res, ns, pos = s$pos, n = s$n, editing = s$editing, other_chapters = s$others)
+      item_card(s$item, s$res, ns, pos = s$pos, n = s$n, editing = s$editing, other_chapters = s$others,
+                parts_open = s$parts_open)
     })
     st
   }
@@ -91,6 +92,7 @@ project_items_server <- function(input, output, session, state, chapter, edit_ch
     ids <- vapply(xs, function(x) x$item@id, character(1))
     others <- other_chapters()
     ed <- editing()
+    po <- parts_open()
     structural <- !identical(ids, isolate(item_ids()))
     if (structural) {
       sync$rebuilt <- sync$rebuilt + 1L
@@ -102,11 +104,12 @@ project_items_server <- function(input, output, session, state, chapter, edit_ch
       st <- ensure_item(id)
       is_editing <- identical(ed, id)
       sig <- list(item = x$item, status = x$res$status, key = x$res$key, problems = x$res$problems,
-                  pos = i, n = length(xs), editing = is_editing, others = others, rebuilt = sync$rebuilt)
+                  pos = i, n = length(xs), editing = is_editing, others = others, parts_open = identical(po, id),
+                  rebuilt = sync$rebuilt)
       if (!identical(sig, st$sig_card)) {
         st$sig_card <- sig
         st$card(list(item = x$item, res = x$res, pos = i, n = length(xs), editing = is_editing,
-                     others = others, rebuilt = sync$rebuilt))
+                     others = others, parts_open = identical(po, id), rebuilt = sync$rebuilt))
       }
       if (x$res$status == "ok") {
         psig <- list(key = x$res$key, popts = x$item@popts, rebuilt = sync$rebuilt)
@@ -198,6 +201,19 @@ project_items_server <- function(input, output, session, state, chapter, edit_ch
     req(length(parts) == 2L, parts[[2]] %in% c("up", "down"))
     by <- c(up = -1L, down = 1L)[[parts[[2]]]]
     edit_chapter(function(p, cid) project_move_item(p, cid, parts[[1]], by))
+  })
+  # which item's "Show in report" menu is open (kept open across redraws)
+  parts_open <- reactiveVal(NULL)
+  observeEvent(input$item_include, {
+    parts <- strsplit(input$item_include, "|", fixed = TRUE)[[1]]
+    req(length(parts) >= 2L)
+    iid <- parts[[1]]
+    key <- paste(parts[-1], collapse = "|")
+    item <- tryCatch(project_get_item(state$project(), state$active(), iid), error = function(e) NULL)
+    req(item)
+    hide <- if (key %in% item@hide) setdiff(item@hide, key) else union(item@hide, key)
+    parts_open(iid)
+    edit_chapter(function(p, cid) project_update_item(p, cid, iid, hide = hide))
   })
   editing <- reactiveVal(NULL)   # id of the item whose note text is being edited
   observeEvent(state$active(), editing(NULL))
