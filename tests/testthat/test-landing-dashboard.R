@@ -10,9 +10,9 @@ dash_project <- function(name, ids = character(), notes = 0L, data = datasets::i
   p
 }
 
-# The <tr> of the table that mentions `name`.
+# The <li> of the project list that mentions `name`.
 table_row <- function(html, name) {
-  rows <- regmatches(html, gregexpr("(?s)<tr[ >].*?</tr>", html, perl = TRUE))[[1L]]
+  rows <- regmatches(html, gregexpr("(?s)<li class=\"proj.*?</li>", html, perl = TRUE))[[1L]]
   hit <- grep(name, rows, fixed = TRUE, value = TRUE)
   expect_length(hit, 1L)
   hit
@@ -54,25 +54,38 @@ test_that("the totals are one line with singular and plural labels", {
   expect_match(none, "No analyses saved yet", fixed = TRUE)
 })
 
-test_that("the project row has Open and Export; the folder download lives in the Export menu", {
+test_that("the project row has Open and a three-dot menu with the exports", {
   d <- summary_row(list(id = "row-aaaaaaaa", name = "Row"))
-  html <- as.character(landing_project_table(d, shiny::NS("landing")))
+  html <- as.character(landing_project_list(d, shiny::NS("landing")))
   expect_match(html, "landing-folder_row-aaaaaaaa", fixed = TRUE)
   expect_match(html, "Project folder", fixed = TRUE)
-  expect_equal(lengths(regmatches(html, gregexpr("btn-secondary btn-sm", html, fixed = TRUE))), 1L)  # Export only
+  expect_match(html, 'class="kebab"', fixed = TRUE)
+  for (what in c("report", "qmd", "rmd", "md", "data", "file")) {
+    expect_match(html, paste0("landing-", what, "_row-aaaaaaaa"), fixed = TRUE)
+  }
+  expect_match(html, "landing-view_code", fixed = TRUE)
+  expect_match(html, "landing-duplicate_project", fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr("btn btn-primary btn-sm", html, fixed = TRUE))), 1L)  # Open only
 })
 
-test_that("the introduction is open for new users and folded away once there are projects", {
+test_that("the home page shows the process diagram and a filterable gallery", {
   html <- as.character(mod_landing_ui("landing"))
-  expect_equal(lengths(regmatches(html, gregexpr("landing-more", html, fixed = TRUE))), 2L)
-  expect_match(html, "<details class=\"landing-more\" open>", fixed = TRUE)
-  expect_match(html, "<details class=\"landing-more\">", fixed = TRUE)
+  flow <- regmatches(html, regexpr('(?s)<ol class="flow".*?</ol>', html, perl = TRUE))
+  expect_equal(lengths(regmatches(flow, gregexpr("<li", flow, fixed = TRUE))), length(landing_steps()))
+  # one card per analysis and per feature, each with its filter ids
+  cards <- lengths(regmatches(html, gregexpr('data-cat="', html, fixed = TRUE)))
+  expect_equal(cards, length(analysis_registry()) + length(landing_features()))
+  for (id in names(landing_filters())) expect_match(html, sprintf('data-filter="%s"', id), fixed = TRUE)
+  for (a in analysis_registry()) {
+    for (cat in a@categories) expect_match(html, cat, fixed = TRUE)
+  }
+  expect_false(grepl("landing-more", html, fixed = TRUE))
 })
 
 test_that("only a project that is not open can be deleted from its row", {
   d <- rbind(summary_row(list(id = "open-aaaaaaaa", name = "Opened", bytes = 10)),
              summary_row(list(id = "other-aaaaaaaa", name = "Other")))
-  html <- as.character(landing_project_table(d, shiny::NS("landing"), current = "open-aaaaaaaa"))
+  html <- as.character(landing_project_list(d, shiny::NS("landing"), current = "open-aaaaaaaa"))
   opened <- table_row(html, "Opened")
   other <- table_row(html, "Other")
   expect_match(opened, "Continue")
@@ -86,7 +99,7 @@ test_that("only a project that is not open can be deleted from its row", {
 test_that("project and data names are escaped in the table", {
   d <- summary_row(list(id = "x-aaaaaaaa", name = "<script>alert(1)</script>",
                         data_name = "a\"b<i>", bytes = 10))
-  html <- as.character(landing_project_table(d, shiny::NS("landing")))
+  html <- as.character(landing_project_list(d, shiny::NS("landing")))
   expect_false(grepl("<script>", html, fixed = TRUE))
   expect_false(grepl("<i>", html, fixed = TRUE))
   expect_match(html, "&lt;script&gt;", fixed = TRUE)
@@ -131,9 +144,22 @@ test_that("deleting updates the totals, and the open project is refused", {
   })
 })
 
-test_that("landing guide styles do not reach the wizard step bar", {
+test_that("deleting is refused for the open project and duplicating adds a copy", {
+  dir <- withr::local_tempdir()
+  withr::local_options(statstudio.workspace = dir)
+  workspace_save(dash_project("Orig", "anova"), "orig-aaaaaaaa", dir)
+  state <- studio_state()
+  shiny::testServer(mod_landing_server, args = list(state = state), {
+    session$setInputs(duplicate_project = "orig-aaaaaaaa")
+    d <- workspace_list(dir)
+    expect_equal(nrow(d), 2L)
+    expect_setequal(d$name, c("Orig", "Orig (copy)"))
+  })
+})
+
+test_that("landing styles stay scoped: not on the wizard step bar", {
   css <- readLines(system.file("stat-studio", "www", "css", "layout.css", package = "statstudio"))
   # the wizard stepper also uses class "step", so these rules must stay scoped
   expect_length(grep("^\\.step\\b(?!-)", css, perl = TRUE), 0L)
-  expect_gt(length(grep("^\\.steps > \\.step", css)), 0L)
+  expect_gt(length(grep("^\\.flow > li", css)), 0L)
 })

@@ -1,7 +1,7 @@
 # ==== App shell: UI ====
 
 .studio_css <- c("tokens", "base", "layout", "components", "wizard", "results", "project", "report", "picker", "dark")
-.studio_js <- c("studio", "dnd", "upload", "wizard", "project", "picker", "help")
+.studio_js <- c("studio", "dnd", "upload", "wizard", "project", "picker", "help", "landing")
 
 #' Top-level page: navigation, every view and the bundled CSS/JS.
 #'

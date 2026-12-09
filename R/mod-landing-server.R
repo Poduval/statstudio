@@ -88,7 +88,7 @@ mod_landing_server <- function(id, state) {
       if (!is.null(code)) session$sendCustomMessage("studio:code", list(title = "R code", code = code))
     })
 
-    # Search and sort are static inputs, shown only when there are projects.
+    # The search box is a static input, shown only when there are projects.
     output$has_projects <- reactive(nrow(projects()) > 0L)
     outputOptions(output, "has_projects", suspendWhenHidden = FALSE)
 
@@ -105,10 +105,22 @@ mod_landing_server <- function(id, state) {
       if (!nrow(shown)) {
         return(p(class = "muted no-match", "No project matches your search."))
       }
-      landing_project_table(shown, session$ns, current = state$rv$project_id)
+      landing_project_list(shown, session$ns, current = state$rv$project_id)
     })
 
     observeEvent(input$open_project, open_workspace_project(session, state, input$open_project))
+
+    # A copy of any project of the list, saved next to it under a new id.
+    observeEvent(input$duplicate_project, {
+      src <- tryCatch(export_source(input$duplicate_project)$project, error = function(e) NULL)
+      req(src)
+      src@name <- paste(src@name, "(copy)")
+      if (is.null(workspace_save(src, new_project_id(src@name)))) {
+        return(studio_toast(session, "The projects folder is not available, so the copy was not saved.", "error"))
+      }
+      state$workspace_changed()
+      studio_toast(session, sprintf("Created \"%s\".", src@name), "success")
+    })
 
     observeEvent(input$delete_project, {
       id <- input$delete_project
