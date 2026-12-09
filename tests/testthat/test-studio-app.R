@@ -138,6 +138,7 @@ test_that("the project page can hide and show parts of an item", {
   state$set_active(cid)
   iid <- shiny::isolate(state$rv$project)@chapters[[1]]@items[[1]]@id
   shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")   # the page computes only while it is open
     session$setInputs(item_include = paste0(iid, "|summary"))
     expect_equal(shiny::isolate(state$rv$project)@chapters[[1]]@items[[1]]@hide, "summary")
     session$setInputs(item_include = paste0(iid, "|summary"))

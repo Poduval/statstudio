@@ -73,6 +73,7 @@ test_that("the project page shows the family card and reacts to the adjustment",
   cid <- shiny::isolate(state$rv$active)
   for (it in fam_items()) state$update(function(p) project_add_item(p, cid, it))
   shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")   # the page computes only while it is open
     session$setInputs(family_adjust = "bonferroni")
     html <- as.character(output$family_table$html)
     expect_match(html, "Bonferroni adjustment")

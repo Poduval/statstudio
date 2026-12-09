@@ -88,6 +88,7 @@ Project <- new_class(
     steps = class_list,
     intro = class_character,
     closing = class_character,
+    auto_update = S7::class_logical,   # NA: decided by the size of the data (see studio_state()$auto())
     counter = S7::class_integer,
     schema_version = S7::class_integer
   ),
@@ -95,7 +96,7 @@ Project <- new_class(
                          overrides = character()) {
     new_object(S7_object(), name = name, data = data, data_name = data_name,
                overrides = overrides, data_hash = hash_data(data),
-               chapters = list(), steps = list(), intro = "", closing = "", counter = 0L,
+               chapters = list(), steps = list(), intro = "", closing = "", auto_update = NA, counter = 0L,
                schema_version = .project_schema_version)
   },
   validator = function(self) {

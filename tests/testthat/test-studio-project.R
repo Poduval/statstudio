@@ -94,6 +94,7 @@ test_that("project view: filters, chapters, notes and items", {
   state$update(function(p) project_add_item(p, cid, Item("analysis", "descriptives",
     roles = list(vars = "len"), opts = list(stats = "mean", digits = 2))))
   shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")   # the page computes only while it is open
     expect_match(output$subtitle, "ToothGrowth")
     expect_match(items_html(output, state), "Descriptive statistics")
 
@@ -184,6 +185,7 @@ test_that("the project view's Edit button opens the item in its wizard", {
   state <- edit_state()
   iid <- first_item(state)@id
   shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")   # the page computes only while it is open
     session$setInputs(item_edit = iid)
     expect_equal(state$rv$view, "wiz-tests")
     expect_equal(state$rv$edit$item, iid)
@@ -239,6 +241,7 @@ test_that("project view: reorder items and chapters, edit notes", {
   })
   texts <- function() vapply(project_get_chapter(state$rv$project, cid)@items, function(i) i@text, "")
   shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")   # the page computes only while it is open
     ids <- vapply(project_get_chapter(state$rv$project, cid)@items, function(i) i@id, "")
     session$setInputs(item_move = paste0(ids[[1]], "|down"))
     expect_equal(texts(), c("second", "first"))
@@ -282,6 +285,7 @@ test_that("project view: the Move to menu lists other chapters and moves the ite
   c1 <- shiny::isolate(state$rv$active)
   state$update(function(p) project_add_item(p, c1, Item("note", text = "movable")))
   shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")   # the page computes only while it is open
     expect_no_match(items_html(output, state), "Move to", fixed = TRUE)  # one chapter only
     state$update(function(p) project_add_chapter(p, "Second"))
     session$flushReact()
@@ -306,6 +310,7 @@ test_that("project view: every item has its own card and plots, and editing one 
     roles = list(vars = "len"), opts = list(stats = "mean", digits = 2))))
   state$update(function(p) project_add_item(p, c1, Item("note", text = "first")))
   shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")   # the page computes only while it is open
     session$flushReact()
     ids <- vapply(project_get_chapter(shiny::isolate(state$project()), c1)@items,
                   function(it) it@id, character(1))
@@ -323,4 +328,157 @@ test_that("project view: every item has its own card and plots, and editing one 
     session$flushReact()
     expect_match(items_html(output, state), "Descriptive statistics")
   })
+})
+
+test_that("project view: nothing is computed while another page is open", {
+  state <- tg_state()
+  c1 <- shiny::isolate(state$rv$active)
+  state$update(function(p) project_add_item(p, c1, Item("analysis", "descriptives",
+    roles = list(vars = "len"), opts = list(stats = "mean", digits = 2))))
+  runs <- 0L
+  testthat::local_mocked_bindings(resolve_item = function(...) { runs <<- runs + 1L; NULL })
+  shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("overview")
+    session$flushReact()
+    expect_equal(runs, 0L)
+  })
+})
+
+test_that("project view: only the first analyses compute at once, the rest on request; edits do not recompute", {
+  state <- tg_state()
+  c1 <- shiny::isolate(state$rv$active)
+  add <- function(p) project_add_item(p, c1, Item("analysis", "descriptives",
+    roles = list(vars = "len"), opts = list(stats = "mean", digits = 2)))
+  for (i in seq_len(.eager_items + 1L)) state$update(add)
+  ids <- vapply(project_get_chapter(shiny::isolate(state$project()), c1)@items,
+                function(it) it@id, character(1))
+  runs <- 0L
+  real <- resolve_item
+  testthat::local_mocked_bindings(resolve_item = function(...) { runs <<- runs + 1L; real(...) })
+  shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")
+    session$flushReact()
+    card <- function(i) paste(output[[paste0("card_", ids[[i]])]]$html, collapse = "")
+    expect_equal(runs, .eager_items)
+    expect_match(card(length(ids)), "Not computed yet", fixed = TRUE)
+    expect_no_match(card(1), "Not computed yet", fixed = TRUE)
+
+    state$update(function(p) project_update_item(p, c1, ids[[1]], text = "a note"))   # not a new result
+    session$flushReact()
+    expect_equal(runs, .eager_items)
+
+    session$setInputs(item_load = ids[[length(ids)]])
+    expect_equal(runs, .eager_items + 1L)
+    expect_no_match(card(length(ids)), "Not computed yet", fixed = TRUE)
+    expect_match(card(length(ids)), "Descriptive statistics")
+  })
+})
+
+test_that("data changes drop earlier 'compute now' requests", {
+  state <- tg_state()
+  c1 <- shiny::isolate(state$rv$active)
+  add <- function(p) project_add_item(p, c1, Item("analysis", "descriptives",
+    roles = list(vars = "len"), opts = list(stats = "mean", digits = 2)))
+  for (i in seq_len(.eager_items + 1L)) state$update(add)
+  ids <- vapply(project_get_chapter(shiny::isolate(state$project()), c1)@items,
+                function(it) it@id, character(1))
+  shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")
+    session$setInputs(item_load = ids[[length(ids)]])
+    card <- function() paste(output[[paste0("card_", ids[[length(ids)]])]]$html, collapse = "")
+    expect_no_match(card(), "Not computed yet", fixed = TRUE)
+    state$set_override("dose", "categorical")      # new data
+    session$flushReact()
+    expect_match(card(), "Not computed yet", fixed = TRUE)
+  })
+})
+
+test_that("the autosave skips a project that is already saved", {
+  ws <- withr::local_tempdir()
+  withr::local_options(statstudio.workspace = ws)
+  saves <- 0L
+  real <- workspace_save
+  testthat::local_mocked_bindings(workspace_save = function(...) { saves <<- saves + 1L; real(...) })
+  shiny::testServer(studio_server, {
+    state$set_data(datasets::ToothGrowth, "ToothGrowth")
+    session$elapse(2000); session$flushReact()
+    expect_equal(saves, 1L)                           # a new project is written once
+    id <- state$rv$project_id
+    state$set_project(workspace_load(id), view = "project", id = id)   # opened from the workspace
+    session$elapse(2000); session$flushReact()
+    expect_equal(saves, 1L)                           # unchanged: not written again
+    state$update(function(p) project_add_chapter(p, "Two"))
+    session$flushReact()                              # the debounce starts counting here
+    session$elapse(2000); session$flushReact()
+    expect_equal(saves, 2L)
+  })
+})
+
+test_that("manual updating: nothing runs by itself, edits mark results outdated, Update results refreshes them", {
+  state <- tg_state()
+  c1 <- shiny::isolate(state$rv$active)
+  state$update(function(p) project_add_item(p, c1, Item("analysis", "descriptives",
+    roles = list(vars = "len"), opts = list(stats = "mean", digits = 2))))
+  iid <- project_get_chapter(shiny::isolate(state$project()), c1)@items[[1]]@id
+  state$set_auto(FALSE)
+  runs <- 0L
+  real <- resolve_item
+  testthat::local_mocked_bindings(resolve_item = function(...) { runs <<- runs + 1L; real(...) })
+  shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")
+    session$flushReact()
+    card <- function() paste(output[[paste0("card_", iid)]]$html, collapse = "")
+    expect_equal(runs, 0L)
+    expect_match(card(), "Updating is manual", fixed = TRUE)
+    expect_match(as.character(output$update_bar$html), "1 analysis is not up to date", fixed = TRUE)
+
+    session$setInputs(update_all = 1)
+    expect_equal(runs, 1L)
+    expect_match(card(), "Descriptive statistics")
+    expect_no_match(card(), "Outdated", fixed = TRUE)
+    expect_match(as.character(output$update_bar$html), "up to date", fixed = TRUE)
+
+    state$update(function(p) project_update_item(p, c1, iid, opts = list(stats = c("mean", "sd"), digits = 2)))
+    session$flushReact()
+    expect_equal(runs, 1L)                              # the edit did not recalculate
+    expect_match(card(), "Outdated", fixed = TRUE)      # old result, marked
+    expect_match(card(), "Descriptive statistics")
+
+    session$setInputs(item_refresh = iid)
+    expect_equal(runs, 2L)
+    expect_no_match(card(), "Outdated", fixed = TRUE)
+  })
+})
+
+test_that("the update switch follows the project and the size of the data", {
+  state <- tg_state()
+  expect_true(shiny::isolate(state$auto()))
+  state$set_auto(FALSE)
+  expect_false(shiny::isolate(state$auto()))
+  big <- data.frame(a = seq_len(.auto_max_rows + 1L))
+  state2 <- studio_state()
+  state2$set_data(big, "big")
+  expect_false(shiny::isolate(state2$auto()))          # large data start manual
+  state2$set_auto(TRUE)
+  expect_true(shiny::isolate(state2$auto()))           # unless the user chose otherwise
+  # saved with the project; projects that never chose it write nothing
+  p <- shiny::isolate(state$project())
+  expect_false(project_from_list(project_to_list(p))@auto_update)
+  q <- shiny::isolate(tg_state()$project())
+  expect_null(project_to_list(q)$auto_update)
+  expect_true(is.na(project_from_list(project_to_list(q))@auto_update))
+})
+
+test_that("an analysis card has a result line and a menu with move and remove", {
+  res <- list(status = "ok", result = AnalysisResult(summary = "Groups differ. More text follows."))
+  item <- Item(analysis_id = "anova")
+  html <- as.character(item_card(item, res, shiny::NS("p"), pos = 1L, n = 2L,
+                                 other_chapters = list(list(id = "c2", title = "Second"))))
+  sub <- regmatches(html, regexpr('<p class="item-sub">[^<]*</p>', html))
+  expect_equal(sub, '<p class="item-sub">Groups differ.</p>')   # first sentence only
+  expect_match(html, "item-toggle", fixed = TRUE)
+  expect_match(html, "p-item_move", fixed = TRUE)
+  expect_match(html, "Move to Second", fixed = TRUE)
+  expect_match(html, "p-item_remove", fixed = TRUE)
+  expect_false(grepl("|up", html, fixed = TRUE))   # first item: no Move up
 })

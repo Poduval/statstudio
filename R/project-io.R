@@ -145,7 +145,7 @@ project_to_list <- function(project, data = encode_data(project@data)) {
            })),
          items = lapply(ch@items, item_out))
   }
-  list(
+  out <- list(
     format = .project_format,
     schema_version = .project_schema_version,
     saved_by = tryCatch(as.character(utils::packageVersion(utils::packageName())),
@@ -161,6 +161,9 @@ project_to_list <- function(project, data = encode_data(project@data)) {
     data = data,
     chapters = lapply(project@chapters, chapter_out)
   )
+  # optional: only written when the user chose it (older files and "by data size" omit it)
+  if (!is.na(project@auto_update)) out$auto_update <- isTRUE(project@auto_update)
+  out
 }
 
 #' Rebuild a `Project` from `project_to_list()` output.
@@ -199,6 +202,7 @@ project_from_list <- function(x) {
   project@chapters <- chapters
   project@intro <- chr_field(x$intro %||% "")
   project@closing <- chr_field(x$closing %||% "")
+  project@auto_update <- if (is.logical(x$auto_update) && length(x$auto_update) == 1L) x$auto_update else NA
   project@counter <- as.integer(x$counter)
   project@schema_version <- .project_schema_version
   project

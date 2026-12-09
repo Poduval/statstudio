@@ -1,6 +1,18 @@
 # ==== Project workspace: items (server part) ====
 # The chapter's results, the multiple-testing card, moving items and notes.
 
+# How many analyses of a chapter are computed as soon as it opens; the rest are
+# computed when they scroll into view (or on request).
+.eager_items <- 3L
+
+#' Ids of the analyses a chapter computes right away (its first few).
+#' @noRd
+eager_item_ids <- function(chapter, n = .eager_items) {
+  is_a <- vapply(chapter@items, function(it) it@type == "analysis", logical(1))
+  ids <- vapply(chapter@items, function(it) it@id, character(1))
+  utils::head(ids[is_a], n)
+}
+
 #' Server part of the project page: items, multiple-testing card and notes.
 #'
 #' Called inside `mod_project_server()`, so `input`, `output` and `session`
@@ -11,12 +23,115 @@
 project_items_server <- function(input, output, session, state, chapter, edit_chapter) {
   ns <- session$ns
   # -- items ---------------------------------------------------------------
+  # What is computed, and when (nothing is computed for a page nobody looks at):
+  #  * only while the project page is open (`on_page`);
+  #  * only the first `.eager_items` analyses of the chapter at once; the others
+  #    wait as a placeholder until they scroll into view or "Compute now" is
+  #    pressed (`wanted`, filled by `input$item_load`);
+  #  * an item whose result key did not change is not resolved again (`memo`),
+  #    so a note, title or plot-option edit leaves every other item alone.
+  on_page <- reactive(identical(state$rv$view, "project"))
+  # Requests are stamped with `rv$reset`: new data (project opened, type
+  # override, prep step) bumps it, so earlier requests no longer count and only
+  # what is on screen is calculated again.
+  wanted_rv <- reactiveVal(list(reset = NULL, ids = character()))
+  wanted <- function() {
+    w <- wanted_rv()
+    if (identical(w$reset, state$rv$reset)) w$ids else character()
+  }
+  observeEvent(input$item_load, {
+    now <- isolate(state$rv$reset)
+    old <- isolate(wanted_rv())
+    keep <- if (identical(old$reset, now)) old$ids else character()
+    wanted_rv(list(reset = now, ids = union(keep, as.character(unlist(input$item_load)))))
+  })
+  memo <- new.env(parent = emptyenv())   # item id -> list(key, res)
+  memo_version <- reactiveVal(0L)        # bumped when a manual update refills `memo`
+  pending_res <- list(status = "pending", key = NA_character_, result = NULL, problems = character())
+
+  # Updating can be switched off (`state$auto()`): then nothing is calculated by
+  # itself. Results whose settings or data changed stay on screen marked
+  # "outdated" (`stale`) and are refreshed by "Update results" or per card.
+  resolve_memo <- function(p, ch, it, base, key) {
+    res <- resolve_item(p, ch@id, it@id, state$cache, base = base)
+    memo[[it@id]] <- list(key = key, res = res)
+    res
+  }
+
   resolved <- reactive({
+    req(on_page())
     ch <- chapter()
     p <- state$project()
+    base <- state$data()
+    is_auto <- state$auto()
+    memo_version()
+    ids <- vapply(ch@items, function(it) it@id, character(1))
+    for (id in setdiff(ls(memo), ids)) rm(list = id, envir = memo)   # items that are gone
+    run_now <- if (is_auto) c(eager_item_ids(ch), wanted()) else character()
     lapply(ch@items, function(it) {
-      list(item = it, res = resolve_item(p, ch@id, it@id, state$cache, base = state$data()))
+      if (it@type == "note") return(list(item = it, res = resolve_item(p, ch@id, it@id, state$cache, base = base)))
+      key <- item_key(p, ch, it)
+      m <- memo[[it@id]]
+      res <- if (!is.null(m) && identical(m$key, key)) {
+        m$res
+      } else if (it@id %in% run_now) {
+        resolve_memo(p, ch, it, base, key)
+      } else if (!is_auto && !is.null(m)) {
+        c(m$res, list(stale = TRUE))
+      } else {
+        pending_res
+      }
+      list(item = it, res = res)
     })
+  })
+
+  # analyses whose result is missing or outdated (only meaningful with manual updating)
+  outdated_ids <- reactive({
+    xs <- resolved()
+    vapply(base::Filter(function(x) x$item@type == "analysis" &&
+                    (identical(x$res$status, "pending") || isTRUE(x$res$stale)), xs),
+           function(x) x$item@id, character(1))
+  })
+
+  # Calculate the given analyses now (manual updating).
+  refresh_items <- function(ids) {
+    ch <- chapter()
+    p <- state$project()
+    base <- state$data()
+    todo <- base::Filter(function(it) it@type == "analysis" && it@id %in% ids, ch@items)
+    if (!length(todo)) return(invisible())
+    withProgress(message = "Updating results", value = 0, {
+      for (it in todo) {
+        key <- item_key(p, ch, it)
+        m <- memo[[it@id]]
+        if (is.null(m) || !identical(m$key, key)) resolve_memo(p, ch, it, base, key)
+        incProgress(1 / length(todo))
+      }
+    })
+    memo_version(isolate(memo_version()) + 1L)
+  }
+  observeEvent(input$update_all, refresh_items(isolate(outdated_ids())))
+  observeEvent(input$item_refresh, refresh_items(as.character(unlist(input$item_refresh))))
+
+  # the switch and the bar above the results
+  observeEvent(input$auto_update, {
+    req(state$has_data())
+    now <- isTRUE(input$auto_update)
+    if (!identical(now, state$auto())) state$set_auto(now)
+  }, ignoreInit = TRUE)
+  observeEvent(state$auto(), {
+    if (!identical(isTRUE(isolate(input$auto_update)), state$auto())) {
+      updateCheckboxInput(session, "auto_update", value = state$auto())
+    }
+  })
+  output$update_bar <- renderUI({
+    req(!state$auto())
+    n <- length(outdated_ids())
+    div(class = "callout callout-info update-bar", role = "status", studio_icon("info", 18),
+        p(if (n) sprintf("Updating is manual. %d %s not up to date.", n, if (n == 1L) "analysis is" else "analyses are")
+          else "Updating is manual. Everything on this page is up to date."),
+        tags$button(type = "button", class = "btn btn-primary btn-sm", `data-set-input` = ns("update_all"),
+                    `data-value` = "1", disabled = if (!n) "disabled", "Update results"))
   })
 
   # Every item has its own card output (`card_<id>`) and its own plot and
@@ -45,7 +160,7 @@ project_items_server <- function(input, output, session, state, chapter, edit_ch
       s <- st$card()
       req(s)
       item_card(s$item, s$res, ns, pos = s$pos, n = s$n, editing = s$editing, other_chapters = s$others,
-                parts_open = s$parts_open)
+                parts_open = s$parts_open, manual = isTRUE(s$manual))
     })
     st
   }
@@ -88,11 +203,12 @@ project_items_server <- function(input, output, session, state, chapter, edit_ch
 
   # Hand each item its current state; only what really changed is set.
   observe({
-    xs <- resolved()
+    xs <- resolved()   # silent while another page is open
     ids <- vapply(xs, function(x) x$item@id, character(1))
     others <- other_chapters()
     ed <- editing()
     po <- parts_open()
+    is_auto <- state$auto()
     structural <- !identical(ids, isolate(item_ids()))
     if (structural) {
       sync$rebuilt <- sync$rebuilt + 1L
@@ -105,11 +221,11 @@ project_items_server <- function(input, output, session, state, chapter, edit_ch
       is_editing <- identical(ed, id)
       sig <- list(item = x$item, status = x$res$status, key = x$res$key, problems = x$res$problems,
                   pos = i, n = length(xs), editing = is_editing, others = others, parts_open = identical(po, id),
-                  rebuilt = sync$rebuilt)
+                  stale = isTRUE(x$res$stale), manual = !is_auto, rebuilt = sync$rebuilt)
       if (!identical(sig, st$sig_card)) {
         st$sig_card <- sig
         st$card(list(item = x$item, res = x$res, pos = i, n = length(xs), editing = is_editing,
-                     others = others, parts_open = identical(po, id), rebuilt = sync$rebuilt))
+                     others = others, parts_open = identical(po, id), manual = !is_auto, rebuilt = sync$rebuilt))
       }
       if (x$res$status == "ok") {
         psig <- list(key = x$res$key, popts = x$item@popts, rebuilt = sync$rebuilt)

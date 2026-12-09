@@ -53,6 +53,7 @@ test_that("notes on an analysis can be edited on the project page and are export
   state <- studio_state()
   state$set_project(p)
   shiny::testServer(mod_project_server, args = list(state = state), {
+    state$go("project")   # the page computes only while it is open
     session$setInputs(note_edit = iid)
     session$setInputs(note_edit_text = "<b>My</b> reading\n`r 1 + 1`", note_save = 1)
     expect_match(items_html(output, state), "Your notes", fixed = TRUE)

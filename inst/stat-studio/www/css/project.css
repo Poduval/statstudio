@@ -143,8 +143,6 @@
 .projects { margin: 0 0 8px; }
 .projects-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .projects-head .muted { font-size: .85rem; }
-.projects-filters { display: flex; gap: 10px; flex-wrap: wrap; }
-.projects-filters .form-group { margin: 0; }
 .no-match { padding: 16px 0; }
 
 .project-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; color: var(--text-2); font-size: .95rem; }
@@ -153,51 +151,28 @@
 .project-stats strong { color: var(--accent); font-family: var(--head); font-weight: 750; font-variant-numeric: tabular-nums; margin-right: 4px; }
 .stat-detail { color: var(--muted); margin-left: 4px; }
 
-/* "How it works / What you can do": open for new users, folded once there are projects */
-.landing-more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 6px 0; }
-.landing-more > summary::-webkit-details-marker { display: none; }
-.landing-more > summary::before { content: "\25B8"; color: var(--muted); transition: transform .15s; }
-.landing-more[open] > summary::before { transform: rotate(90deg); }
-.landing-more > summary h2 { font-size: 1.05rem; color: var(--text-2); }
-.landing-more[open] > summary { margin-bottom: 14px; }
-.landing-more > .landing-guide { margin-bottom: 28px; }
-
-/* No scrolling wrapper: it would clip the Export menu. */
-.project-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); font-size: .88rem; }
-.project-table th, .project-table td { padding: 12px 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border); }
-.project-table tbody tr:last-child > * { border-bottom: 0; }
-.project-table tbody tr:last-child > :first-child { border-bottom-left-radius: var(--radius); }
-.project-table tbody tr:last-child > :last-child { border-bottom-right-radius: var(--radius); }
-.project-table thead th { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-.project-table tbody tr:hover { background: var(--surface-2); }
-.project-table tbody tr.is-open { background: var(--accent-soft); }
-.project-name .name { display: block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: .95rem; }
-.project-table .sub { color: var(--muted); font-size: .8rem; white-space: nowrap; }
-.project-table .count { font-weight: 750; margin-right: 8px; font-variant-numeric: tabular-nums; }
-.type-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: .74rem; font-weight: 600; white-space: nowrap; }
-.project-table .saved { white-space: nowrap; }
-.project-actions > div { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.project-actions .icon-spacer, .project-actions .icon-btn { width: 34px; flex: none; }
+.proj-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.proj { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.proj.is-open { background: var(--accent-soft); border-color: var(--border-strong); }
+.proj-main { flex: 1; min-width: 0; }
+.proj-name { display: flex; align-items: center; gap: 8px; }
+.proj-name .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.proj-sub { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge-open { padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.proj.is-open .badge-open { background: var(--surface); }
+.kebab { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 8px; color: var(--text-2); cursor: pointer; flex: none; }
+.kebab:hover, .proj-menu[open] > .kebab { background: var(--surface-2); border-color: var(--border); }
+/* fixed, so the scrolling project list does not clip it (landing.js places it) */
+.proj-menu > .menu { position: fixed; right: auto; top: auto; min-width: 250px; max-height: none; z-index: 40; }
+.proj-menu .menu a, .proj-menu .menu button { display: flex; align-items: center; gap: 10px; font-size: .88rem; }
+.proj-menu .menu hr { border: 0; border-top: 1px solid var(--border); margin: 6px 4px; }
+.menu-label { padding: 6px 10px 2px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.proj-menu .menu .danger { color: var(--danger); }
+.proj-menu .menu .danger:hover { background: var(--danger-soft); color: var(--danger); }
 .empty-projects { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: var(--accent); }
 .empty-projects h3 { color: var(--text); }
-.landing > .dropzone-compact { align-self: flex-start; }
-/* Returning users: shrink the introduction so the projects come first. */
-.landing:has(.project-stats) .hero { max-width: none; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.landing:has(.project-stats) :is(.eyebrow, .lead) { display: none; }
-.landing:has(.project-stats) .hero h1 { margin: 0; font-size: 1.7rem; }
-.landing:has(.project-stats) .hero-actions { margin: 0; }
-.landing:has(.project-stats) .btn-lg { padding: 8px 16px; font-size: .94rem; }
-@media (max-width: 1000px) {
-  .project-table, .project-table tbody, .project-table tr, .project-table th, .project-table td { display: block; }
-  .project-table thead { display: none; }
-  .project-table tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
-  .project-table tbody tr:last-child { border-bottom: 0; }
-  .project-table th, .project-table td { padding: 4px 0; border: 0; }
-  .project-table td[data-label]::before { content: attr(data-label); display: block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-  .project-actions > div { justify-content: flex-start; flex-wrap: wrap; }
-  .project-actions .menu { left: 0; right: auto; }
-}
+.rail .project-stats { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); font-size: .8rem; color: var(--muted); }
+.rail .project-stats strong { color: var(--text-2); }
 .page-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 button.dataset-chip { cursor: pointer; font-family: inherit; }
 button.dataset-chip:hover { border-color: var(--accent); }
@@ -215,3 +190,37 @@ button.dataset-chip:hover { border-color: var(--accent); }
 .parts-list { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line, #d5e4f1); border-radius: 8px; }
 .parts-list .include-opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .parts-list .include-opt .muted { font-size: .75rem; }
+
+/* An analysis waiting to be computed (it is calculated when scrolled into view). */
+.item-pending { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px; border: 1px dashed var(--border); border-radius: var(--radius); background: var(--surface-2, transparent); }
+.item-pending p { margin: 0; }
+
+/* "Update automatically" switch in the page head, and the manual-update bar. */
+.auto-switch { display: flex; align-items: center; gap: 6px; }
+.auto-switch .shiny-input-container { margin: 0; width: auto; }
+.auto-switch .checkbox { margin: 0; }
+.update-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.update-bar p { margin: 0; flex: 1 1 auto; }
+.item-stale { align-items: center; flex-wrap: wrap; }
+.item-stale p { margin: 0; flex: 1 1 auto; }
+
+/* Project page: compact filter bar, item cards with a result line, notes folded away */
+.filter-card .card-body { padding-top: 12px; padding-bottom: 12px; }
+.filter-head { margin-bottom: 6px; }
+.filter-form summary { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); }
+.note-details > summary { padding: 12px 18px; cursor: pointer; font-weight: 650; color: var(--text-2); list-style: none; display: flex; align-items: center; gap: 8px; }
+.note-details > summary::-webkit-details-marker { display: none; }
+.note-details[open] > summary { border-bottom: 1px solid var(--border); }
+.item-card { gap: 12px; padding: 14px 18px 18px; }
+.item-head { flex-wrap: nowrap; }
+.item-head .item-title { flex: 1; }
+.item-title h2 { font-size: 1.05rem; }
+.item-sub { margin: 2px 0 0; color: var(--muted); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70ch; }
+.item-toggle svg { transition: transform .15s; }
+.item-card.is-collapsed .item-toggle svg { transform: rotate(-90deg); }
+.item-card.is-collapsed > :not(.item-head) { display: none; }
+.item-menu > .menu { min-width: 200px; max-height: none; }
+.item-menu .menu button { display: flex; align-items: center; gap: 10px; width: 100%; font-size: .88rem; }
+.item-menu .menu hr { border: 0; border-top: 1px solid var(--border); margin: 6px 4px; }
+.item-menu .menu .danger { color: var(--danger); }
+.item-menu .menu .danger:hover { background: var(--danger-soft); color: var(--danger); }

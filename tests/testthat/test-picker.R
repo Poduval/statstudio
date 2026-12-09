@@ -37,6 +37,8 @@ test_that("the wizard is one page with Save, and has a plot options card only wh
   expect_no_match(html("tests"), "plot-options-card", fixed = TRUE)
   expect_no_match(html("descriptives"), "stepper", fixed = TRUE)
   expect_match(html("tests"), "Save to project", fixed = TRUE)
+  # three panes: variables | build (variables, options) | result
+  for (cls in c("data-pane", "build-pane", "result-pane")) expect_match(html("anova"), cls, fixed = TRUE)
 })
 
 test_that("help_tip builds a labelled button and a popover that point at each other", {

@@ -33,7 +33,7 @@ item_display_title <- function(item) {
 chapter_family <- function(resolved) {
   rows <- lapply(seq_along(resolved), function(i) {
     x <- resolved[[i]]
-    if (!identical(x$res$status, "ok") || x$item@type != "analysis") return(NULL)
+    if (!identical(x$res$status, "ok") || isTRUE(x$res$stale) || x$item@type != "analysis") return(NULL)
     family_rows(item_display_title(x$item), i, x$res$result)
   })
   rows <- rows[!vapply(rows, is.null, logical(1))]

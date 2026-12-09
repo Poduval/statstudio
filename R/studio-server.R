@@ -37,8 +37,14 @@ studio_server <- function(input, output, session) {
   observeEvent(autosave(), {
     x <- autosave()
     req(x$project, x$id)
+    # nothing new since the last save (or since it was opened from the workspace)
+    req(!(identical(x$id, state$saved$id) && identical(x$project, state$saved$project)))
     tryCatch({
-      if (!is.null(workspace_save(x$project, x$id))) state$workspace_changed()
+      if (!is.null(workspace_save(x$project, x$id))) {
+        state$saved$project <- x$project
+        state$saved$id <- x$id
+        state$workspace_changed()
+      }
     }, error = function(e) {
       studio_toast(session, paste("Could not autosave the project:", conditionMessage(e)), "warn")
     })

@@ -138,7 +138,7 @@ test_that("the dashboard shows totals and a searchable table", {
     expect_match(stats, "2 projects")
     expect_match(stats, "1 analysis")
     html <- as.character(output$projects$html)
-    expect_match(html, "project-table")
+    expect_match(html, "proj-list")
     expect_lt(regexpr("Cars", html), regexpr("Flowers", html))
 
     session$setInputs(query = "flow")

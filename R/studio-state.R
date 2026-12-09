@@ -7,17 +7,24 @@
 # changes when the dataset or a type override does, so views that only need
 # the data do not re-render on every project edit.
 
+# Data with more rows than this start with automatic updating off (the user can
+# switch it on): every change would recalculate results on a lot of data.
+.auto_max_rows <- 200000L
+
 #' @return List with `rv` (reactiveValues: project, data, active, view,
 #'   reset, edit, project_id (workspace file id), workspace (bumped when the
 #'   workspace folder changes), dataset (the data set whose detail page is
 #'   open)), reactives (`project`, `data`, `active`, `chapter_data`), a
-#'   result `cache`, and helpers to change them.
+#'   result `cache`, `saved` (what the autosave has already written), and helpers to change them.
 #' @noRd
 studio_state <- function() {
   rv <- reactiveValues(project = NULL, data = NULL, active = NULL,
                        view = "landing", reset = 0L, edit = NULL,
                        project_id = NULL, workspace = 0L, dataset = NULL)
   cache <- new_result_cache()
+  # the project and id last written to (or opened from) the workspace, so the
+  # autosave skips a project that is already saved
+  saved <- new.env(parent = emptyenv())
 
   project <- reactive(rv$project)
   data <- reactive({
@@ -25,6 +32,13 @@ studio_state <- function() {
     rv$data
   })
   active <- reactive(rv$active)
+  # Is the project page updated automatically? The project's own choice, else
+  # by the size of the data.
+  auto <- reactive({
+    req(rv$project, rv$data)
+    a <- rv$project@auto_update
+    if (is.na(a)) nrow(rv$data) <= .auto_max_rows else isTRUE(a)
+  })
 
   # Active chapter's rows after its filter (see chapter_data()).
   active_chapter_data <- reactive({
@@ -34,6 +48,22 @@ studio_state <- function() {
     chapter_data(rv$project, ch, base = rv$data)
   })
 
+  # Write the open project to the workspace now, unless it is already saved.
+  # Called before it is replaced, so an edit made within the autosave debounce
+  # (which only ever sees the newest project) is not lost. Best effort.
+  flush_save <- function() {
+    p <- isolate(rv$project)
+    id <- isolate(rv$project_id)
+    if (is.null(p) || is.null(id)) return(invisible(FALSE))
+    if (identical(id, saved$id) && identical(p, saved$project)) return(invisible(FALSE))
+    ok <- tryCatch(!is.null(workspace_save(p, id)), error = function(e) FALSE)
+    if (ok) {
+      saved$project <- p
+      saved$id <- id
+      rv$workspace <- isolate(rv$workspace) + 1L
+    }
+    invisible(ok)
+  }
   clear_cache <- function() rm(list = ls(cache, all.names = TRUE), envir = cache)
   bump_reset <- function() rv$reset <- isolate(rv$reset) + 1L
 
@@ -56,8 +86,15 @@ studio_state <- function() {
     project = project,
     data = data,
     active = active,
+    auto = auto,
+    set_auto = function(value) {
+      p <- isolate(rv$project)
+      p@auto_update <- isTRUE(value)
+      rv$project <- p
+    },
     chapter_data = active_chapter_data,
     cache = cache,
+    saved = saved,
     has_data = function() !is.null(rv$project),
     # Start a new project from an imported data frame. `name` is the project
     # name (the data name when empty).
@@ -66,6 +103,7 @@ studio_state <- function() {
       if (is.na(name) || !nzchar(name)) name <- data_name
       p <- Project(df, name = name, data_name = data_name)
       p <- project_add_chapter(p, "Chapter 1")
+      flush_save()
       clear_cache()
       rv$project <- p
       rv$project_id <- new_project_id(name)
@@ -77,9 +115,14 @@ studio_state <- function() {
     # Replace the whole project, e.g. one opened from a file. `id` is its
     # workspace id (a new one when it does not come from the workspace).
     set_project = function(p, view = "project", id = NULL) {
+      flush_save()
       clear_cache()
       rv$project <- p
       rv$project_id <- id %||% new_project_id(p@name)
+      if (!is.null(id)) {
+        saved$project <- p
+        saved$id <- id
+      }
       rv$data <- project_data(p)
       rv$active <- NULL
       ensure_chapter()

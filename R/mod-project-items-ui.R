@@ -12,7 +12,7 @@ move_button <- function(input_id, direction, label, disabled = FALSE, value = di
 # problem. `pos`/`n` disable the arrows at the ends; `editing` swaps a note's
 # text for an editor; `other_chapters` fills the "Move to" menu.
 item_card <- function(item, res, ns, pos = 1L, n = 1L, editing = FALSE, other_chapters = list(),
-                      parts_open = FALSE) {
+                      parts_open = FALSE, manual = FALSE) {
   is_note <- item@type == "note"
   analysis <- if (!is_note) get_analysis(item@analysis_id)
   title <- if (nzchar(item@title)) item@title else if (is_note) "Note" else
@@ -20,40 +20,81 @@ item_card <- function(item, res, ns, pos = 1L, n = 1L, editing = FALSE, other_ch
   body <- switch(res$status,
     ok = result_body_ui(res$result, ns, prefix = paste0(item@id, "_"), hide = item@hide),
     note = if (editing) note_editor(item, ns) else note_view(item@text),
+    pending = item_pending(item, ns, manual),
     incomplete = , filter_error = , empty = , error = div(class = "callout callout-warn", studio_icon("alert", 18),
       div(strong(if (res$status == "error") "This analysis could not be run." else "This item needs attention."),
           tags$ul(lapply(res$problems, tags$li)))))
-  div(class = paste("item-card", if (is_note) "is-note"),
+  sub <- if (res$status == "ok") item_summary_line(res$result)
+  edit_btn <- if (is_note && !editing) {
+    tags$button(type = "button", class = "btn btn-secondary btn-sm", `data-set-input` = ns("note_edit"),
+                `data-value` = item@id, "Edit")
+  } else if (!is_note && !is.null(analysis)) {
+    tags$button(type = "button", class = "btn btn-secondary btn-sm", `data-set-input` = ns("item_edit"),
+                `data-value` = item@id, `aria-label` = paste("Edit", title), "Edit")
+  }
+  entry <- function(label, icon, value, input, ..., class = NULL) {
+    tags$button(type = "button", class = class, `data-set-input` = ns(input), `data-value` = value, ...,
+                studio_icon(icon, 16), label)
+  }
+  menu <- tags$details(class = "move-menu item-menu",
+    tags$summary(class = "kebab", title = "More actions", `aria-label` = paste("More actions for", title),
+                 studio_icon("more", 18)),
+    div(class = "menu", role = "menu",
+      if (pos > 1L) entry("Move up", "up", paste0(item@id, "|up"), "item_move"),
+      if (pos < n) entry("Move down", "down", paste0(item@id, "|down"), "item_move"),
+      lapply(other_chapters, function(ch) {
+        entry(paste("Move to", ch$title), "right", paste0(item@id, "|", ch$id), "item_to_chapter")
+      }),
+      if (pos > 1L || pos < n || length(other_chapters)) tags$hr(),
+      entry("Remove", "trash", item@id, "item_remove", class = "danger",
+            `data-confirm` = "Remove this item from the chapter?")))
+  div(class = paste("item-card", if (is_note) "is-note"), `data-item` = item@id,
     div(class = "item-head",
+      tags$button(type = "button", class = "icon-btn item-toggle", `aria-expanded` = "true",
+                  `aria-label` = paste("Show or hide", title), title = "Show or hide", studio_icon("down", 16)),
       div(class = "item-title", if (!is_note && !is.null(analysis)) div(class = "analysis-icon small", studio_icon(analysis@icon, 18)),
-          h2(title)),
-      div(class = "item-actions",
-        move_button(ns("item_move"), "up", "Move up", disabled = pos == 1L,
-                    value = paste0(item@id, "|up")),
-        move_button(ns("item_move"), "down", "Move down", disabled = pos == n,
-                    value = paste0(item@id, "|down")),
-        if (length(other_chapters)) {
-          tags$details(class = "move-menu",
-            tags$summary(class = "btn btn-secondary btn-sm", "Move to\u2026"),
-            div(class = "menu", lapply(other_chapters, function(ch) {
-              tags$button(type = "button", `data-set-input` = ns("item_to_chapter"),
-                          `data-value` = paste0(item@id, "|", ch$id), ch$title)
-            })))
-        },
-        if (is_note && !editing) {
-          tags$button(type = "button", class = "btn btn-secondary btn-sm", `data-set-input` = ns("note_edit"),
-                      `data-value` = item@id, "Edit")
-        },
-        if (!is_note && !is.null(analysis)) {
-          tags$button(type = "button", class = "btn btn-secondary btn-sm", `data-set-input` = ns("item_edit"),
-                      `data-value` = item@id, `aria-label` = paste("Edit", title), "Edit")
-        },
-        tags$button(type = "button", class = "icon-btn", `data-set-input` = ns("item_remove"),
-                    `data-value` = item@id, `aria-label` = "Remove item", title = "Remove from chapter",
-                    `data-confirm` = "Remove this item from the chapter?", studio_icon("trash", 16)))),
+          div(h2(title), if (!is.null(sub)) p(class = "item-sub", sub))),
+      div(class = "item-actions", edit_btn, menu)),
     if (res$status == "ok") item_parts_menu(item, res$result, ns, parts_open),
+    if (isTRUE(res$stale)) item_stale(item, ns),
     body,
     if (!is_note) item_comment(item, ns, editing))
+}
+
+# The first sentence of the result's summary, kept short: the one result line
+# shown under an analysis title.
+item_summary_line <- function(res) {
+  txt <- trimws(res@summary)
+  if (!length(txt) || !nzchar(txt)) return(NULL)
+  first <- sub("^(.*?[.!?])(\\s.*)?$", "\\1", txt, perl = TRUE)
+  if (nchar(first) > 150L) first <- paste0(substr(first, 1L, 147L), "...")
+  first
+}
+
+# Placeholder of an analysis that is not computed yet. The front end
+# (project.js) sends its id to `item_load` when it scrolls into view; the button
+# does the same on request.
+item_pending <- function(item, ns, manual = FALSE) {
+  if (manual) {
+    return(div(class = "item-pending", role = "status",
+      p(class = "muted", "Not calculated yet. Updating is manual: press Update results, or calculate just this one."),
+      tags$button(type = "button", class = "btn btn-secondary btn-sm", `data-set-input` = ns("item_refresh"),
+                  `data-value` = item@id, "Calculate now")))
+  }
+  div(class = "item-pending", `data-lazy-input` = ns("item_load"), `data-lazy-id` = item@id,
+      role = "status",
+      p(class = "muted", "Not computed yet. It is calculated when you scroll to it."),
+      tags$button(type = "button", class = "btn btn-secondary btn-sm", `data-set-input` = ns("item_load"),
+                  `data-value` = item@id, "Compute now"))
+}
+
+# Shown above results that no longer match the item's settings or the data
+# (manual updating only).
+item_stale <- function(item, ns) {
+  div(class = "callout callout-info item-stale", role = "status", studio_icon("info", 18),
+      p("Outdated: the settings or the data changed after these results were calculated."),
+      tags$button(type = "button", class = "btn btn-secondary btn-sm", `data-set-input` = ns("item_refresh"),
+                  `data-value` = item@id, "Refresh"))
 }
 
 # The user's Markdown, as it appears in the report.
