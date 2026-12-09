@@ -318,7 +318,7 @@ flowchart LR
 | `studio-ui.R` css/js lists | files in `inst/stat-studio/www/` |
 | Roxygen on an exported object (`app.R`) | run `devtools::document()`; `man/` and `NAMESPACE` are generated, never hand-edit; `test-apps.R` |
 | Package version | `DESCRIPTION` + `NEWS.md` together (`/release-package`) |
-| UI or CSS visible in the app | `man/figures/*.png` and README (`/update-screenshots`); also `vignettes/articles/images/` via `dev/screenshots/shoot-docs.js` |
+| UI or CSS visible in the app | `man/figures/*.png` and README (`/update-screenshots`); also `vignettes/articles/images/` via `dev/screenshots/shoot-docs.js`; then rebuild the manual (`python3 dev/manual/build_user_manual.py`) |
 | Any file added, moved or removed in `R/` | this file, `CLAUDE.md` layout table, then `/check-package` |
 
 ---
@@ -363,6 +363,7 @@ flowchart LR
 | `.claude/rules/` | Path-scoped rules: `r-style.md`, `shiny-apps.md`, `packaging.md`. |
 | `.claude/skills/` | `add-analysis`, `add-module`, `add-frontend-asset`, `check-package`, `commit-by-topic`, `release-package`, `update-screenshots`. |
 | `dev/build.R` | Manual build/check script, not part of the package. |
+| `dev/manual/` | `STATS-Studio-User-Manual.pdf`, the user manual (the user journey through the app), built by `build_user_manual.py` (Chrome + `pypdf`; text inside the script, screenshots from `vignettes/articles/images/` and `man/figures/`). |
 | `.github/workflows/` | R-CMD-check CI (OS and R-version matrix), test coverage (`covr`) and the `pkgdown` site build. `.github/CONTRIBUTING.md` has the contributor steps. |
 
 ---
