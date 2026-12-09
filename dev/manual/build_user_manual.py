@@ -19,7 +19,7 @@ from pypdf import PdfReader
 
 HERE = Path(__file__).resolve().parent
 IMG = "../../vignettes/articles/images/"  # relative to this folder
-VERSION = "0.2.1"
+VERSION = "1.0.0"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 CSS = """

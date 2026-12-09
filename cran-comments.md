@@ -1,6 +1,6 @@
 ## Submission
 
-This is a new submission (statstudio 0.2.1).
+This is a new submission (statstudio 1.0.0).
 
 ## Files written to the user's system
 
