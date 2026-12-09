@@ -44,7 +44,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     } else await p.screenshot({ path: file, ...opts.shot });
     console.log('saved', name);
   };
-  const nav = async view => { await p.evaluate(v => Shiny.setInputValue('studio_nav', v, { priority: 'event' }), view); await sleep(900); };
+  const nav = async view => { await p.evaluate(v => Shiny.setInputValue('studio_nav', v, { priority: 'event' }), view); await sleep(1600); };
   // Every wizard is in the DOM at once, so only act on visible elements.
   const vclick = async sel => {
     const ok = await p.evaluate(s => { const e = [...document.querySelectorAll(s)].find(e => e.offsetParent); if (!e) return false; e.click(); return true; }, sel);
@@ -133,9 +133,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   await nav('landing'); await sleep(2500);               // autosave
   await shot('landing-light', { full: 1500 });
-  await p.evaluate(() => { const d = [...document.querySelectorAll('details.export-menu')].find(e => e.offsetParent); d && d.setAttribute('open', ''); });
+  await p.evaluate(() => { const l = [...document.querySelectorAll('details.proj-menu')].filter(e => e.offsetParent); const d = l[1] || l[0]; d && d.setAttribute('open', ''); });
   await sleep(600);
-  await shot('export-menu', { full: 1100 });
+  await shot('export-menu', { shot: {} });   // viewport only: the menu closes when the page scrolls
 
   // --- A fresh iris project: data pages, visualisation, report ----------
   await fresh('iris');

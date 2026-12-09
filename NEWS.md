@@ -1,5 +1,12 @@
 # statstudio (development version)
 
+* **Calmer Data and Analyses pages.** On the Data page, click a column to see
+  its type, counts and a small distribution plot in a side panel (where you
+  also switch numeric/categorical); the preview is folded away. On the
+  Analyses page each analysis shows its title and one result line, can be
+  folded with the arrow, and has Edit plus a three-dot menu (move, remove);
+  the row filter and the chapter note take less room.
+
 * **Three-pane analysis wizard.** Variables on the left, the variable slots and
   options in the middle, the live result on the right; each pane scrolls on
   its own and the explanatory paragraphs moved into the (i) tips.
