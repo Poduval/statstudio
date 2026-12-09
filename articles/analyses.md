@@ -8,7 +8,9 @@ regression](#correlation-and-regression) ·
 
 ## The wizard
 
-All analyses share one page with three sections, no Next button:
+All analyses share one page with three panes, no Next button: the
+variable list on the left, the variable slots and options in the middle,
+and the result on the right. Each pane scrolls on its own.
 
 1.  **Variables**: drag variables from the list on the left into the
     slots, or click a variable and then a slot. Each slot says whether
@@ -16,7 +18,7 @@ All analyses share one page with three sections, no Next button:
     (numeric, categorical, or any). A variable of the wrong type is
     refused with a clear message.
 2.  **Options**: sensible defaults; change only what you need.
-3.  **Preview**: press **Preview** to see a plain-language conclusion, a
+3.  **Result**: press **Preview** to see a plain-language conclusion, a
     copyable methods paragraph, tables that download as CSV, and plots
     that download as PNG. The **Plot options** panel changes how the
     plots look (titles, bins, trend lines and so on) and the plots

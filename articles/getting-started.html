@@ -97,12 +97,15 @@ session.</p>
 <h2 id="manage-your-projects">1. Manage your projects<a class="anchor" aria-label="anchor" href="#manage-your-projects"></a>
 </h2>
 <p>The app opens on the <strong>Home</strong> page. Keep a separate
-project for each study or data set: all of them are listed in one table,
+project for each study or data set: all of them are listed on the left,
 with their data, analyses and when they were last saved. Projects are
-saved automatically on your computer.</p>
+saved automatically on your computer. At the top, a diagram shows how
+the app works (New project, Add data, Prepare, Analyse, Export); on the
+right, a gallery shows what you can do, with filters for the goals
+(Describe, Compare groups, …).</p>
 <div class="float">
-<img src="images/landing-light.png" alt="The home page with several projects: totals, the project table and the buttons on each row."><div class="figcaption">The home page with several projects: totals, the
-project table and the buttons on each row.</div>
+<img src="images/landing-light.png" alt="The home page: how it works, your projects on the left and what you can do on the right."><div class="figcaption">The home page: how it works, your projects on
+the left and what you can do on the right.</div>
 </div>
 <ul>
 <li>
@@ -110,18 +113,20 @@ project table and the buttons on each row.</div>
 <strong>Open</strong> on a row, or <strong>Continue</strong> on the
 project you are working on.</li>
 <li>
-<strong>Find one</strong>: search by project or data name, or sort
-by date, name, data size or number of analyses.</li>
+<strong>Find one</strong>: search by project or data name; the most
+recently saved come first.</li>
 <li>
-<strong>See the whole picture</strong>: the totals above the table
+<strong>See the whole picture</strong>: the totals under the list
 show the number of projects, the size of their data, the saved analyses
 by type, preparation steps and chapters.</li>
 <li>
-<strong>Take it with you</strong>: save or export a project from its
-row, or open a <code>.ssproj</code> file from another computer.</li>
+<strong>Take it with you</strong>: the three-dot menu of a project
+row exports it (folder, report, Quarto, R Markdown, code, data,
+<code>.ssproj</code>) or duplicates it; or open a <code>.ssproj</code>
+file from another computer.</li>
 <li>
-<strong>Tidy up</strong>: the bin button removes a project you no
-longer need.</li>
+<strong>Tidy up</strong>: <strong>Delete project</strong> in the
+same menu removes a project you no longer need.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -131,7 +136,7 @@ longer need.</li>
 then drop in your own file, or try one of four built-in samples
 (<code>iris</code>, <code>mtcars</code>, <code>ToothGrowth</code>,
 <code>PlantGrowth</code>) to explore the app first. <strong>Data
-library</strong> in the top bar (also behind <strong>Browse example
+library</strong> in the top bar (also behind <strong>Browse
 data</strong> on the home page) lists the data of your saved projects
 and 41 classic data sets that ship with R (<code>datasets</code>,
 <code>MASS</code>, <code>survival</code>) with a description, size,
@@ -167,8 +172,9 @@ bar; the app remembers your choice.</p>
 <strong>Analyses</strong> and <strong>Report</strong>. Right after
 loading, <strong>Data &gt; Overview</strong> shows what the app
 understood: row and column counts, how many columns are numeric or
-categorical, the number of missing cells, and a preview of the first
-rows.</p>
+categorical, the number of missing cells and a table of the columns.
+Click a column to see its details and a small plot on the right; the
+first rows are folded under <strong>Preview the first rows</strong>.</p>
 <div class="float">
 <img src="images/overview-full.png" alt="The data overview for iris."><div class="figcaption">The data overview for iris.</div>
 </div>
@@ -176,9 +182,9 @@ rows.</p>
 where you can use it later: numeric columns can be measured and
 modelled, categorical columns define groups. If a guess is wrong, for
 example a numeric code such as <code>cyl</code> that really is a group
-label, click <strong>Treat as categorical</strong> (or <strong>Treat as
-numeric</strong>) on that row. The change applies everywhere in the
-project.</p>
+label, click that column and choose <strong>Treat as
+categorical</strong> (or <strong>Treat as numeric</strong>) in its
+details. The change applies everywhere in the project.</p>
 <p><strong>Data &gt; Prepare</strong> adds calculated columns,
 transforms, bins, merged categories and filters, and shows the result
 underneath. The steps run before every analysis, are saved with the
@@ -204,9 +210,9 @@ page). A window lists every analysis; search by name or method (for
 example “t-test”) or filter by goal (Describe, Compare groups, Find
 relationships, Discover groups, Visualise), then click an analysis to
 open its wizard.</p>
-<p>Every analysis is one page (Variables, Options, Preview) with
-<strong>Preview</strong> and <strong>Save to project</strong> buttons,
-described in <a href="analyses.html">Analyses in detail</a>.</p>
+<p>Every analysis is one page with three panes (the variable list, the
+slots and options, and the result) and <strong>Preview</strong> and
+<strong>Save to project</strong> buttons, described in <a href="analyses.html">Analyses in detail</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="who-is-it-for">Who is it for?<a class="anchor" aria-label="anchor" href="#who-is-it-for"></a>

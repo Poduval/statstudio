@@ -106,22 +106,26 @@ the console (e.g. `http://127.0.0.1:1234`) into your browser.
 ## Tour
 
 **1. Manage your projects.** The app opens on the **Home** page. Keep a
-separate project for each study or data set: all of them are listed in
-one table that you can search and sort, with their data, analyses and
-when they were last saved, under one line of totals. Projects are saved
-automatically on your computer. Press **Continue** to pick one up where
-you left it. **Export \> Project folder** downloads a folder named after
-the project with the full R code, the prepared data (`.RData`) and the
-report (`.html` and `.qmd`); the rest of the **Export** menu has the
-single formats. A `.ssproj` project file from another computer can be
-opened here too.
+separate project for each study or data set: all of them are listed on
+the left, searchable, with their data, analyses and when they were last
+saved; the right side shows how the app works and what it can do, with
+filters. Projects are saved automatically on your computer. Press
+**Continue** to pick one up where you left it. The three-dot menu of a
+project (**⋮ \> Project folder**) downloads a folder named after the
+project with the full R code, the prepared data (`.RData`), an RStudio
+project file (`.Rproj`, double-click to open) and the report (`.html`
+and `.qmd`); the rest of that menu has the single formats, plus View R
+code, Duplicate and Delete. A `.ssproj` project file from another
+computer can be opened here too.
 
-![Home page listing several projects, each with its data, analyses and
-Continue and Export
-buttons](https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/01-landing.png)
+![Home page listing several projects, each with its data, analyses, an
+Open or Continue button and a three-dot menu; how the app works above
+and what it can do on the
+right](https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/01-landing.png)
 
-Home page listing several projects, each with its data, analyses and
-Continue and Export buttons
+Home page listing several projects, each with its data, analyses, an
+Open or Continue button and a three-dot menu; how the app works above
+and what it can do on the right
 
 **2. Start a project.** Click **New project**, name it, then drop in a
 CSV/TSV/TXT file or try a built-in sample. Import settings cover
@@ -278,11 +282,12 @@ of them.
 - **Project management.** A home page lists your projects. Inside each,
   results are kept in chapters with their own row filters, and can be
   edited, reordered or moved.
-- **The complete project, in R.** **Export \> Project folder** downloads
-  one folder (as a zip) with the R script, the prepared data (`.RData`)
-  and the report (`.html` and `.qmd`). The script uses base R only and
-  does not need statstudio, so you can continue working in R. Its plots
-  are simplified versions of those in the app.
+- **The complete project, in R.** **⋮ \> Project folder** (the project’s
+  three-dot menu) downloads one folder (as a zip) with the R script, the
+  prepared data (`.RData`) and the report (`.html` and `.qmd`). The
+  script uses base R only and does not need statstudio, so you can
+  continue working in R. Its plots are simplified versions of those in
+  the app.
 - **A way into R coding.** The script is laid out by chapter and
   analysis, with comments, and can be run one section at a time. It is a
   working starting point to learn from and to extend with more advanced

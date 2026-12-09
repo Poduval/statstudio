@@ -1,5 +1,86 @@
 # Changelog
 
+## statstudio (development version)
+
+- **Calmer Data and Analyses pages.** On the Data page, click a column
+  to see its type, counts and a small distribution plot in a side panel
+  (where you also switch numeric/categorical); the preview is folded
+  away. On the Analyses page each analysis shows its title and one
+  result line, can be folded with the arrow, and has Edit plus a
+  three-dot menu (move, remove); the row filter and the chapter note
+  take less room.
+
+- **Three-pane analysis wizard.** Variables on the left, the variable
+  slots and options in the middle, the live result on the right; each
+  pane scrolls on its own and the explanatory paragraphs moved into
+  the (i) tips.
+
+- **Update automatically, or on request.** The Analyses page has an
+  “Update automatically” switch (on by default; off by default for data
+  with more than 200,000 rows). Off, nothing is recalculated by itself:
+  analyses whose settings or data changed stay on screen marked
+  “Outdated”, and “Update results” (or “Refresh” on one card)
+  recalculates them. The Explore tab then draws its chart when you press
+  “Draw chart”. The choice is saved with the project; older project
+  files open as before.
+
+- **Open the project folder in RStudio.** The downloaded project folder
+  now contains an `.Rproj` file; double-click it to open the folder as
+  an RStudio project.
+
+- **Cleaner home page.** “How it works” is now a process diagram (New
+  project, Add data, Prepare, Analyse, Export). Your projects sit on the
+  left, each with an Open button and a three-dot menu (exports, view R
+  code, duplicate, delete). “What you can do” is a scrolling gallery
+  with two cards per row and filter chips for the goals (Describe,
+  Compare groups, …) and the project features.
+
+- **Faster project page.** Analyses are only calculated while the
+  project page is open. A chapter calculates its first three analyses at
+  once; the others show a placeholder and are calculated when you scroll
+  to them (or press “Compute now”). Editing a note, a title or a plot
+  option no longer recalculates the other analyses. After a change to
+  the data (a type, a preparation step) only the analyses you can see
+  are calculated again.
+
+- The autosave no longer rewrites a project that is already saved (for
+  example right after opening it), and the Explore tab draws a random
+  sample (50,000 rows, with a note) for scatter plots of very large
+  data; counts, histograms and box plots still use every row.
+
+- **Choose what an analysis shows.** Under the preview, “Include in the
+  project and report” lists the parts of the result: conclusion,
+  warnings, methods text, every table and every plot. Untick what you do
+  not need; it is left out of the project page, the HTML report and the
+  Markdown/Rmd/qmd export (and kept when you edit the analysis later or
+  save and reopen the project). The numbers themselves are unchanged,
+  and p-values of a hidden table still count in the chapter’s
+  multiple-testing adjustment. Project files gain an optional `hide`
+  list per item; older files open as before. Every analysis card on the
+  project page has the same choice in its “Show in report” menu, so you
+  can change it without reopening the wizard.
+
+- **Clearer “View R code”.** The R script now has banner headings for
+  the data, data preparation, every chapter and every analysis. The code
+  dialog reads them: an outline on the left, collapsible parts (Section,
+  Chapter, Analysis) with a copy button each, and syntax highlighting.
+  “Copy all” and the downloaded script are unchanged apart from the
+  banners.
+
+- **Lighter autosave.** The compressed data part of a project file is
+  kept and reused, so an edit that does not change the data only
+  rewrites the small rest (steps, chapters, items). For 50,000 rows x 9
+  columns a save drops from about 0.34 s to 0.02 s. Files are unchanged
+  for readers.
+
+- **Faster on Windows.** Cache keys and data fingerprints are now hashed
+  in memory (R \>= 4.5) instead of through a temporary file per hash,
+  which was slow where antivirus scans every new file. The Data library
+  reads MASS and survival data without loading the packages, so the
+  catalogue builds about four times faster. Fingerprints no longer
+  depend on the platform’s line endings, so projects saved on Windows
+  and macOS agree.
+
 ## statstudio 0.2.1
 
 - **A calmer Home page.** The five big total tiles are one line (“3

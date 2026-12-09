@@ -173,9 +173,9 @@ is done from a project’s row on the home page.</p>
 <div class="section level2">
 <h2 id="download-a-project-folder">Download a project folder<a class="anchor" aria-label="anchor" href="#download-a-project-folder"></a>
 </h2>
-<p><strong>Export &gt; Project folder</strong> (in a project’s row on
-the home page) downloads a zip with one folder named after the
-project:</p>
+<p><strong>⋮ &gt; Project folder</strong> (the three-dot menu of a
+project on the home page) downloads a zip with one folder named after
+the project:</p>
 <ul>
 <li>
 <code>&lt;name&gt;.R</code>: the full R code (base R only).</li>
@@ -184,11 +184,14 @@ project:</p>
 preparation steps and column types), as the object
 <code>data</code>.</li>
 <li>
+<code>&lt;name&gt;.Rproj</code>: an RStudio project file;
+double-click it to open the folder as a project in RStudio.</li>
+<li>
 <code>&lt;name&gt;-report.html</code>: the self-contained
 report.</li>
 <li>
 <code>&lt;name&gt;.qmd</code>: the same report as Quarto, with its
-<code>figures/</code> folder. Use the other Export entries for R
+<code>figures/</code> folder. Use the other entries of the menu for R
 Markdown (<code>.Rmd</code>) instead.</li>
 <li>
 <code>&lt;name&gt;.csv</code>: only for large data sets, which the R
@@ -198,14 +201,14 @@ code reads from a file instead of embedding.</li>
 <div class="section level2">
 <h2 id="export">Export<a class="anchor" aria-label="anchor" href="#export"></a>
 </h2>
-<p>The row’s <strong>Export</strong> menu offers single downloads: the
+<p>The three-dot menu (⋮) of a project row offers single downloads: the
 report as HTML, Quarto, R Markdown or Markdown, the R code, the data,
 and the <strong>Project file (.ssproj)</strong>: one file (JSON,
 gzip-compressed) with the data, column types, chapters, filters,
 analyses and notes. Open it again with <strong>Open a project
 file</strong> on the home page, for example on another computer.</p>
 <div class="float">
-<img src="images/export-menu.png" alt="The Export menu."><div class="figcaption">The Export menu.</div>
+<img src="images/export-menu.png" alt="The three-dot menu of a project."><div class="figcaption">The three-dot menu of a project.</div>
 </div>
 <div class="section level3">
 <h3 id="report-html">Report (HTML)<a class="anchor" aria-label="anchor" href="#report-html"></a>
