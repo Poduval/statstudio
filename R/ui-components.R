@@ -139,7 +139,33 @@ slugify <- function(x) gsub("(^-|-$)", "", gsub("[^a-z0-9]+", "-", tolower(x)))
 #' @param toggle_input Input id that receives a variable whose type should be
 #'   switched; `NULL` shows no switch.
 #' @noRd
-profile_table <- function(p, toggle_input = NULL) {
+profile_table <- function(p, toggle_input = NULL, select_input = NULL, selected = NULL) {
+  type_tip <- if (!is.null(toggle_input)) help_tip(
+    c("Numeric: measured quantities such as height or price (means, correlation, regression).",
+      "Categorical: groups or labels such as species or yes/no (frequencies, group comparisons).",
+      "A column of codes like 1, 2, 3 is often really a group: choose Treat as categorical. The change applies to every analysis."),
+    title = "Numeric or categorical?")
+  # compact form: click a row to see it in the detail panel (the type switch lives there)
+  if (!is.null(select_input)) {
+    most <- max(1, p$missing)
+    rows <- lapply(seq_len(nrow(p)), function(i) {
+      tags$tr(class = paste("pick-row", if (identical(p$name[i], selected)) "is-selected"),
+        tabindex = "0", role = "button", `aria-label` = paste("Show details of", p$name[i]),
+        `aria-pressed` = if (identical(p$name[i], selected)) "true" else "false",
+        `data-set-input` = select_input, `data-value` = p$name[i],
+        tags$td(var_chip(p$name[i], p$type[i])),
+        tags$td(span(class = paste("type-pill", p$type[i]), p$type[i])),
+        tags$td(class = "summary-cell", p$summary[i]),
+        tags$td(class = "missing-cell", title = sprintf("%d missing", p$missing[i]),
+                span(class = "miss-bar", span(style = sprintf("width:%d%%", round(100 * p$missing[i] / most)))),
+                span(class = "num", p$missing[i])))
+    })
+    return(div(class = "table-wrap",
+      tags$table(class = "data-table profile-table profile-compact",
+        tags$thead(tags$tr(tags$th("Variable"), tags$th("Type", type_tip), tags$th("Summary"),
+                           tags$th("Missing"))),
+        tags$tbody(rows))))
+  }
   rows <- lapply(seq_len(nrow(p)), function(i) {
     other <- if (p$type[i] == "numeric") "categorical" else "numeric"
     tags$tr(
@@ -155,16 +181,32 @@ profile_table <- function(p, toggle_input = NULL) {
   })
   div(class = "table-wrap",
       tags$table(class = "data-table profile-table",
-        tags$thead(tags$tr(tags$th("Variable"),
-                           tags$th("Type", if (!is.null(toggle_input)) help_tip(
-                             c("Numeric: measured quantities such as height or price (means, correlation, regression).",
-                               "Categorical: groups or labels such as species or yes/no (frequencies, group comparisons).",
-                               "A column of codes like 1, 2, 3 is often really a group: choose Treat as categorical. The change applies to every analysis."),
-                             title = "Numeric or categorical?")),
+        tags$thead(tags$tr(tags$th("Variable"), tags$th("Type", type_tip),
                            tags$th(class = "num", "Missing"),
                            tags$th(class = "num", "Unique"), tags$th("Summary"),
                            if (!is.null(toggle_input)) tags$th(""))),
         tags$tbody(rows)))
+}
+
+#' The detail panel of one column on the Data page: type, counts, a small
+#' distribution plot (`plot_id`) and the switch between numeric and categorical.
+#' @param p One row of `profile_data()`.
+#' @param n_rows Number of rows of the data.
+#' @param toggle_input Input id that receives the column name to switch its type.
+#' @param plot_id Output id of the plot.
+#' @noRd
+column_detail_ui <- function(p, n_rows, toggle_input, plot_id) {
+  other <- if (p$type == "numeric") "categorical" else "numeric"
+  stat <- function(label, value) div(class = "detail-stat", span(class = "detail-label", label), strong(value))
+  div(class = "card detail-card",
+    div(class = "detail-head", h3(p$name), span(class = paste("type-pill", p$type), p$type)),
+    div(class = "detail-stats",
+      stat("Missing", sprintf("%s (%.1f%%)", format(p$missing, big.mark = ","), 100 * p$missing / max(1, n_rows))),
+      stat("Unique values", format(p$unique, big.mark = ","))),
+    p(class = "muted detail-summary", p$summary),
+    plotOutput(plot_id, height = "150px"),
+    tags$button(type = "button", class = "btn btn-secondary btn-sm", `data-set-input` = toggle_input,
+                `data-value` = p$name, paste("Treat as", other)))
 }
 
 #' Rows, columns, types and missing cells of a data frame as headline tiles.

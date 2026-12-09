@@ -167,3 +167,44 @@ test_that("the project Data page has its three tabs", {
     expect_equal(length(gregexpr(sprintf('data-tab="%s"', tab), html)[[1L]]), 2L, info = tab)
   }
 })
+
+test_that("Explore draws a sample of a very large scatter plot and says so", {
+  n <- .explore_max_rows + 1000L
+  d <- data.frame(a = stats::rnorm(n), b = stats::rnorm(n), g = sample(c("u", "v"), n, TRUE))
+  chart <- explore_chart(d, "a", "b")
+  expect_match(chart$note, "random sample of 50,000 of 51,000 rows")
+  expect_equal(chart$result@payload$n %||% .explore_max_rows, .explore_max_rows)
+  expect_null(explore_chart(d, "g", "a")$note)         # box plots and counts stay exact
+  expect_null(explore_chart(d, "a")$note)
+  expect_null(explore_chart(d[1:100, ], "a", "b")$note)
+})
+
+test_that("Explore with manual updating draws only when asked", {
+  state <- studio_state()
+  state$set_data(datasets::ToothGrowth, "ToothGrowth")
+  state$set_auto(FALSE)
+  shiny::testServer(mod_data_explore_server, args = list(state = state), {
+    session$setInputs(x = "len", y = "")
+    expect_match(as.character(output$message$html), "press Draw chart", ignore.case = TRUE)
+    session$setInputs(draw = 1)
+    expect_no_match(as.character(output$message$html), "press Draw chart", ignore.case = TRUE)
+    session$setInputs(y = "dose")
+    expect_match(as.character(output$message$html), "variables changed")
+  })
+})
+
+test_that("the Data page column table is clickable and the detail panel offers the type switch", {
+  prof <- profile_data(datasets::iris)
+  html <- as.character(profile_table(prof, "toggle", select_input = "pick", selected = "Species"))
+  expect_equal(lengths(regmatches(html, gregexpr('data-set-input="pick"', html, fixed = TRUE))), nrow(prof))
+  expect_match(html, "is-selected", fixed = TRUE)
+  expect_false(grepl("btn-link", html, fixed = TRUE))   # the switch is in the detail panel
+  detail <- as.character(column_detail_ui(prof[prof$name == "Species", ], 150L, "toggle", "plot"))
+  expect_match(detail, "Treat as numeric", fixed = TRUE)
+  expect_match(detail, 'id="plot"', fixed = TRUE)
+  expect_silent(grDevices::pdf(NULL))
+  on.exit(grDevices::dev.off(), add = TRUE)
+  for (x in list(datasets::iris$Species, datasets::iris$Sepal.Length, rep(NA_real_, 3))) {
+    expect_no_error(plot_column_overview(x))
+  }
+})

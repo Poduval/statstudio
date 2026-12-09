@@ -38,6 +38,14 @@
     S.setInput(el.getAttribute("data-set-input"), el.getAttribute("data-value"));
   });
 
+  // Rows that act as buttons (the Data page column table): Enter or Space click them.
+  document.addEventListener("keydown", function (e) {
+    if ((e.key !== "Enter" && e.key !== " ") || e.target.tagName !== "TR") return;
+    if (!e.target.hasAttribute("data-set-input")) return;
+    e.preventDefault();
+    e.target.click();
+  });
+
   // Analysis info popup: native <dialog>, opened by [data-info-open="<id>"].
   document.addEventListener("click", function (e) {
     var open = e.target.closest("[data-info-open]");

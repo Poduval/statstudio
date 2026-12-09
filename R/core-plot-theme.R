@@ -39,3 +39,23 @@ plot_layout <- function(n) {
   cols <- min(3L, n)
   c(ceiling(n / cols), cols)
 }
+
+#' Small distribution plot of one column for the Data page detail panel:
+#' a histogram for numbers, bars of the most frequent values otherwise.
+#' @param x A vector (a column of the data).
+#' @noRd
+plot_column_overview <- function(x) {
+  x <- x[!is.na(x)]
+  if (!length(x)) return(plot_message("All values are missing."))
+  col <- studio_palette(1L)
+  if (detect_type(x) == "numeric") {
+    local_studio_par(mar = c(2.6, 3.2, 0.6, 0.6), cex.axis = 0.85)
+    graphics::hist(as.numeric(x), main = "", xlab = "", ylab = "", col = col, border = "white")
+  } else {
+    local_studio_par(mar = c(2.6, 6.5, 0.6, 0.6), cex.axis = 0.85)
+    tab <- utils::head(sort(table(x), decreasing = TRUE), 8L)
+    graphics::barplot(rev(as.integer(tab)), names.arg = rev(substr(names(tab), 1L, 14L)), horiz = TRUE,
+                      col = col, border = "white", las = 1, cex.names = 0.8)
+  }
+  invisible(NULL)
+}

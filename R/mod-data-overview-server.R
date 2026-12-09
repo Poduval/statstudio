@@ -13,7 +13,24 @@ mod_data_overview_server <- function(id, state) {
     output$title <- renderText(if (state$has_data()) state$project()@data_name else "Your data")
 
     output$kpis <- renderUI(data_kpis(state$data()))
-    output$profile <- renderUI(profile_table(profile_data(state$data()), session$ns("toggle_type")))
+    prof <- reactive(profile_data(state$data()))
+
+    # the column shown in the detail panel: the one clicked, else the first
+    clicked <- reactiveVal(NULL)
+    observeEvent(input$select_col, clicked(input$select_col))
+    current_col <- reactive({
+      p <- prof()
+      if (!is.null(clicked()) && clicked() %in% p$name) clicked() else p$name[[1L]]
+    })
+
+    output$profile <- renderUI(profile_table(prof(), session$ns("toggle_type"),
+                                             select_input = session$ns("select_col"), selected = current_col()))
+    output$detail <- renderUI({
+      p <- prof()
+      column_detail_ui(p[p$name == current_col(), , drop = FALSE], nrow(state$data()),
+                       session$ns("toggle_type"), session$ns("detail_plot"))
+    })
+    output$detail_plot <- renderPlot(plot_column_overview(state$data()[[current_col()]]), res = 110, bg = "white")
     output$preview <- renderUI(results_table(utils::head(state$data(), 8L), max_rows = 8L))
 
     # the Prepare tab shows what the steps so far produce
