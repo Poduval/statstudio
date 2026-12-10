@@ -19,7 +19,7 @@ analysis](#pick-an-analysis) · [Who is it for?](#who-is-it-for)
 remotes::install_github("Poduval/statstudio")
 
 # or from a release tarball
-install.packages("statstudio_0.2.1.tar.gz", repos = NULL, type = "source")
+install.packages("statstudio_1.0.0.tar.gz", repos = NULL, type = "source")
 ```
 
 The package needs R 4.1 or newer. Its only dependencies are `shiny`,

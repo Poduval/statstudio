@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="index.html">statstudio</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,7 @@
 <ul>
 <li>🖱️ <strong>Work through a UI.</strong> Upload a file, prepare the data and run analyses to get tables, plots and a plain-language conclusion, without writing code and without your data leaving your machine.</li>
 <li>🗂️ <strong>Manage the work as projects.</strong> Chapters, row filters, notes, recorded preparation steps and a report keep a whole analysis together, saved automatically.</li>
-<li>📦 <strong>Continue in R.</strong> Download the complete project folder: the R code, the prepared data and the report. Open the code, run it, change it and build on it.</li>
+<li>📦 <strong>Continue in R.</strong> Download the complete project folder: the source data, the R code, the prepared data and the report. Open the code, run it, change it and build on it.</li>
 <li>🎓 <strong>Start learning R coding.</strong> The code comes from your own data and your own choices, so you can see how what you did on screen is written in R, for a simple project or a larger one with many chapters and preparation steps.</li>
 <li>⚡ <strong>Save time if you already know R.</strong> Take a first look at new data, check assumptions and produce standard output, then carry on in your own scripts. The options map to the underlying R functions (<code>t.test</code>, <code>aov</code>, <code>lm</code>, <code>kmeans</code>, …).</li>
 </ul>
@@ -102,7 +102,7 @@
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Poduval/statstudio"</span><span class="op">)</span></span></code></pre></div>
 <p>Alternatively, install from a release tarball downloaded from GitHub Releases:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"statstudio_0.2.1.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"statstudio_1.0.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
 <p>Or from a local clone of the repository:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"devtools"</span><span class="op">)</span>  <span class="co"># once</span></span>
@@ -120,7 +120,7 @@
 <div class="section level2">
 <h2 id="tour">Tour<a class="anchor" aria-label="anchor" href="#tour"></a>
 </h2>
-<p><strong>1. Manage your projects.</strong> The app opens on the <strong>Home</strong> page. Keep a separate project for each study or data set: all of them are listed on the left, searchable, with their data, analyses and when they were last saved; the right side shows how the app works and what it can do, with filters. Projects are saved automatically on your computer. Press <strong>Continue</strong> to pick one up where you left it. The three-dot menu of a project (<strong>⋮ &gt; Project folder</strong>) downloads a folder named after the project with the full R code, the prepared data (<code>.RData</code>), an RStudio project file (<code>.Rproj</code>, double-click to open) and the report (<code>.html</code> and <code>.qmd</code>); the rest of that menu has the single formats, plus View R code, Duplicate and Delete. A <code>.ssproj</code> project file from another computer can be opened here too.</p>
+<p><strong>1. Manage your projects.</strong> The app opens on the <strong>Home</strong> page. Keep a separate project for each study or data set: all of them are listed on the left, searchable, with their data, analyses and when they were last saved; the right side shows how the app works and what it can do, with filters. Projects are saved automatically on your computer. Press <strong>Continue</strong> to pick one up where you left it. The three-dot menu of a project (<strong>⋮ &gt; Project folder</strong>) downloads a folder named after the project with the source data (<code>.csv</code>), <code>1_data.R</code> (prepare the data), <code>data.RData</code> (the prepared data), <code>2_analysis.R</code> (the analyses), the report (<code>3_report.html</code> and <code>3_report.qmd</code>) and an RStudio project file (<code>.Rproj</code>, double-click to open); the rest of that menu has the single formats, plus View R code, Duplicate and Delete. A <code>.ssproj</code> project file from another computer can be opened here too.</p>
 <div class="float">
 <img src="https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/01-landing.png" alt="Home page listing several projects, each with its data, analyses, an Open or Continue button and a three-dot menu; how the app works above and what it can do on the right"><div class="figcaption">Home page listing several projects, each with its data, analyses, an Open or Continue button and a three-dot menu; how the app works above and what it can do on the right</div>
 </div>
@@ -368,7 +368,7 @@
 <li>
 <strong>Project management.</strong> A home page lists your projects. Inside each, results are kept in chapters with their own row filters, and can be edited, reordered or moved.</li>
 <li>
-<strong>The complete project, in R.</strong> <strong>⋮ &gt; Project folder</strong> (the project’s three-dot menu) downloads one folder (as a zip) with the R script, the prepared data (<code>.RData</code>) and the report (<code>.html</code> and <code>.qmd</code>). The script uses base R only and does not need statstudio, so you can continue working in R. Its plots are simplified versions of those in the app.</li>
+<strong>The complete project, in R.</strong> <strong>⋮ &gt; Project folder</strong> (the project’s three-dot menu) downloads one folder (as a zip) with the source data, <code>1_data.R</code>, the prepared <code>data.RData</code>, <code>2_analysis.R</code> and the report (<code>.html</code> and <code>.qmd</code>). The scripts use base R only and do not need statstudio, so you can continue working in R. Their plots are simplified versions of those in the app.</li>
 <li>
 <strong>A way into R coding.</strong> The script is laid out by chapter and analysis, with comments, and can be run one section at a time. It is a working starting point to learn from and to extend with more advanced methods.</li>
 <li>

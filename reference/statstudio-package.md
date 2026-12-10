@@ -1,11 +1,15 @@
-# statstudio: Statistical Analysis Without Coding
+# statstudio: No-Code Statistical Workbench
 
-'STATS Studio', a no-code statistical workbench built with 'shiny'.
-Upload a data set, then run descriptive statistics, hypothesis tests,
-ANOVA, correlation and regression, or k-means clustering through guided
-drag-and-drop wizards. Work is kept as projects with chapters, data
-preparation steps and notes, and can be exported as a report or as base
-R code. Everything runs locally in R.
+Launches 'STATS Studio', a no-code statistical workbench built with
+'shiny'. Upload a data set or pick a classic example, prepare it (new
+columns, transforms, bins, merged categories, filters), and run
+descriptive statistics, hypothesis tests, analysis of variance,
+correlation, regression and k-means clustering through guided wizards
+that give plots and plain-language conclusions. Work is organised as
+projects with chapters and notes, saved automatically, and exported as a
+self-contained 'HTML' report, 'Markdown', 'R Markdown' or 'Quarto'
+documents, or a base 'R' script that reproduces every result. Everything
+runs locally.
 
 ## See also
 

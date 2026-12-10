@@ -44,9 +44,9 @@ then download the project folder and continue in R
 - 🗂️ **Manage the work as projects.** Chapters, row filters, notes,
   recorded preparation steps and a report keep a whole analysis
   together, saved automatically.
-- 📦 **Continue in R.** Download the complete project folder: the R
-  code, the prepared data and the report. Open the code, run it, change
-  it and build on it.
+- 📦 **Continue in R.** Download the complete project folder: the source
+  data, the R code, the prepared data and the report. Open the code, run
+  it, change it and build on it.
 - 🎓 **Start learning R coding.** The code comes from your own data and
   your own choices, so you can see how what you did on screen is written
   in R, for a simple project or a larger one with many chapters and
@@ -74,7 +74,7 @@ Releases:
 
 ``` r
 
-install.packages("statstudio_0.2.1.tar.gz", repos = NULL, type = "source")
+install.packages("statstudio_1.0.0.tar.gz", repos = NULL, type = "source")
 ```
 
 Or from a local clone of the repository:
@@ -112,11 +112,12 @@ saved; the right side shows how the app works and what it can do, with
 filters. Projects are saved automatically on your computer. Press
 **Continue** to pick one up where you left it. The three-dot menu of a
 project (**⋮ \> Project folder**) downloads a folder named after the
-project with the full R code, the prepared data (`.RData`), an RStudio
-project file (`.Rproj`, double-click to open) and the report (`.html`
-and `.qmd`); the rest of that menu has the single formats, plus View R
-code, Duplicate and Delete. A `.ssproj` project file from another
-computer can be opened here too.
+project with the source data (`.csv`), `1_data.R` (prepare the data),
+`data.RData` (the prepared data), `2_analysis.R` (the analyses), the
+report (`3_report.html` and `3_report.qmd`) and an RStudio project file
+(`.Rproj`, double-click to open); the rest of that menu has the single
+formats, plus View R code, Duplicate and Delete. A `.ssproj` project
+file from another computer can be opened here too.
 
 ![Home page listing several projects, each with its data, analyses, an
 Open or Continue button and a three-dot menu; how the app works above
@@ -283,11 +284,11 @@ of them.
   results are kept in chapters with their own row filters, and can be
   edited, reordered or moved.
 - **The complete project, in R.** **⋮ \> Project folder** (the project’s
-  three-dot menu) downloads one folder (as a zip) with the R script, the
-  prepared data (`.RData`) and the report (`.html` and `.qmd`). The
-  script uses base R only and does not need statstudio, so you can
-  continue working in R. Its plots are simplified versions of those in
-  the app.
+  three-dot menu) downloads one folder (as a zip) with the source data,
+  `1_data.R`, the prepared `data.RData`, `2_analysis.R` and the report
+  (`.html` and `.qmd`). The scripts use base R only and do not need
+  statstudio, so you can continue working in R. Their plots are
+  simplified versions of those in the app.
 - **A way into R coding.** The script is laid out by chapter and
   analysis, with comments, and can be run one section at a time. It is a
   working starting point to learn from and to extend with more advanced

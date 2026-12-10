@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">statstudio</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -178,25 +178,30 @@ project on the home page) downloads a zip with one folder named after
 the project:</p>
 <ul>
 <li>
-<code>&lt;name&gt;.R</code>: the full R code (base R only).</li>
+<code>&lt;data&gt;.csv</code>: the source data as imported (uploads
+and Data library data sets alike).</li>
 <li>
-<code>&lt;name&gt;.RData</code>: the prepared data (after your
-preparation steps and column types), as the object
+<code>1_data.R</code>: reads the <code>.csv</code>, sets the column
+types, applies your preparation steps and saves the result as
+<code>data.RData</code>.</li>
+<li>
+<code>data.RData</code>: the prepared data, as the object
 <code>data</code>.</li>
 <li>
-<code>&lt;name&gt;.Rproj</code>: an RStudio project file;
-double-click it to open the folder as a project in RStudio.</li>
+<code>2_analysis.R</code>: loads <code>data.RData</code> and runs
+every analysis (base R only).</li>
 <li>
-<code>&lt;name&gt;-report.html</code>: the self-contained
-report.</li>
-<li>
-<code>&lt;name&gt;.qmd</code>: the same report as Quarto, with its
+<code>3_report.qmd</code>: the report as Quarto, with its
 <code>figures/</code> folder. Use the other entries of the menu for R
 Markdown (<code>.Rmd</code>) instead.</li>
 <li>
-<code>&lt;name&gt;.csv</code>: only for large data sets, which the R
-code reads from a file instead of embedding.</li>
+<code>3_report.html</code>: the self-contained report.</li>
+<li>
+<code>&lt;name&gt;.Rproj</code>: an RStudio project file;
+double-click it to open the folder as a project in RStudio.</li>
 </ul>
+<p>Run <code>1_data.R</code> and then <code>2_analysis.R</code> with the
+folder as the working directory.</p>
 </div>
 <div class="section level2">
 <h2 id="export">Export<a class="anchor" aria-label="anchor" href="#export"></a>

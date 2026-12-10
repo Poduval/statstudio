@@ -50,8 +50,8 @@ session.
 A saved `.ssproj` file is JSON. It holds the data, the type overrides,
 the preparation steps, the chapters and your notes. It is read as data
 and never run as code. It does contain your **full data set**, so treat
-project files, the exported project folder and the `.RData` file with
-the same care as the data itself.
+project files and the exported project folder (it holds the source
+`.csv` and `data.RData`) with the same care as the data itself.
 
 ## Checklist
 
