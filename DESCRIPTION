@@ -1,11 +1,15 @@
 Package: statstudio
 Title: No-Code Statistical Workbench
 Version: 1.0.0
-Authors@R: 
+Authors@R: c(
     person(given = "Rakesh",
            family = "Poduval",
-           role = c("aut", "cre"),
-           email = "poduval.rakesh@icloud.com")
+           role = c("aut", "cre", "cph"),
+           email = "poduval.rakesh@icloud.com"),
+    person(given = "The Plus Jakarta Sans Project Authors",
+           role = "cph",
+           comment = "Bundled Plus Jakarta Sans font files"))
+Copyright: See file COPYRIGHTS.
 Description: Launches 'STATS Studio', a no-code statistical workbench built
     with 'shiny'. Upload a data set or pick a classic example, prepare it (new
     columns, transforms, bins, merged categories, filters), and run descriptive

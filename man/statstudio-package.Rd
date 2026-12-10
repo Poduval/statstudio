@@ -20,11 +20,16 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Rakesh Poduval \email{poduval.rakesh@icloud.com}
+\strong{Maintainer}: Rakesh Poduval \email{poduval.rakesh@icloud.com} [copyright holder]
 
 Authors:
 \itemize{
-  \item Rakesh Poduval \email{poduval.rakesh@icloud.com}
+  \item Rakesh Poduval \email{poduval.rakesh@icloud.com} [copyright holder]
+}
+
+Other contributors:
+\itemize{
+  \item The Plus Jakarta Sans Project Authors (Bundled Plus Jakarta Sans font files) [copyright holder]
 }
 
 }

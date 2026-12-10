@@ -1,0 +1,11 @@
+statstudio is copyright Rakesh Poduval and licensed under GPL-2.
+
+It bundles the following third-party files.
+
+Plus Jakarta Sans font
+  Files:     stat-studio/www/fonts/plus-jakarta-sans-latin.woff2
+             stat-studio/www/fonts/plus-jakarta-sans-latin-ext.woff2
+  Copyright: 2020 The Plus Jakarta Sans Project Authors
+             (https://github.com/tokotype/PlusJakartaSans)
+  License:   SIL Open Font License, Version 1.1
+             (full text in stat-studio/www/fonts/OFL.txt)
