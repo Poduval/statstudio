@@ -50,8 +50,9 @@ statistical workbench built with 'shiny'. Everything runs locally in R.
 * **Markdown, R Markdown and Quarto** exports as a zip with a `figures/` folder.
 * **View R code** shows a structured base R script that reproduces the whole
   project (data, preparation, filters and every analysis).
-* **Project folder** download with the R code, prepared data, report and an
-  `.Rproj` file.
+* **Project folder** download with the source data (`.csv`), `1_data.R`
+  (prepares the data), `data.RData`, `2_analysis.R` (loads it and runs the
+  analyses), `3_report.html`/`3_report.qmd` and an `.Rproj` file.
 * Notes are Markdown; raw HTML in a note is shown as text, and values that
   could carry code or HTML are escaped in every export.
 

@@ -26,7 +26,7 @@ STATS Studio is R with a simple interface on top. You pick an analysis and drag 
 
 * 🖱️ **Work through a UI.** Upload a file, prepare the data and run analyses to get tables, plots and a plain-language conclusion, without writing code and without your data leaving your machine.
 * 🗂️ **Manage the work as projects.** Chapters, row filters, notes, recorded preparation steps and a report keep a whole analysis together, saved automatically.
-* 📦 **Continue in R.** Download the complete project folder: the R code, the prepared data and the report. Open the code, run it, change it and build on it.
+* 📦 **Continue in R.** Download the complete project folder: the source data, the R code, the prepared data and the report. Open the code, run it, change it and build on it.
 * 🎓 **Start learning R coding.** The code comes from your own data and your own choices, so you can see how what you did on screen is written in R, for a simple project or a larger one with many chapters and preparation steps.
 * ⚡ **Save time if you already know R.** Take a first look at new data, check assumptions and produce standard output, then carry on in your own scripts. The options map to the underlying R functions (`t.test`, `aov`, `lm`, `kmeans`, ...).
 
@@ -67,7 +67,7 @@ If the browser does not open automatically, copy the address printed in the cons
 
 ## Tour
 
-**1. Manage your projects.** The app opens on the **Home** page. Keep a separate project for each study or data set: all of them are listed on the left, searchable, with their data, analyses and when they were last saved; the right side shows how the app works and what it can do, with filters. Projects are saved automatically on your computer. Press **Continue** to pick one up where you left it. The three-dot menu of a project (**⋮ > Project folder**) downloads a folder named after the project with the full R code, the prepared data (`.RData`), an RStudio project file (`.Rproj`, double-click to open) and the report (`.html` and `.qmd`); the rest of that menu has the single formats, plus View R code, Duplicate and Delete. A `.ssproj` project file from another computer can be opened here too.
+**1. Manage your projects.** The app opens on the **Home** page. Keep a separate project for each study or data set: all of them are listed on the left, searchable, with their data, analyses and when they were last saved; the right side shows how the app works and what it can do, with filters. Projects are saved automatically on your computer. Press **Continue** to pick one up where you left it. The three-dot menu of a project (**⋮ > Project folder**) downloads a folder named after the project with the source data (`.csv`), `1_data.R` (prepare the data), `data.RData` (the prepared data), `2_analysis.R` (the analyses), the report (`3_report.html` and `3_report.qmd`) and an RStudio project file (`.Rproj`, double-click to open); the rest of that menu has the single formats, plus View R code, Duplicate and Delete. A `.ssproj` project file from another computer can be opened here too.
 
 ![Home page listing several projects, each with its data, analyses, an Open or Continue button and a three-dot menu; how the app works above and what it can do on the right](https://raw.githubusercontent.com/Poduval/statstudio/main/man/figures/01-landing.png)
 
@@ -163,7 +163,7 @@ STATS Studio is about doing your analysis in R through a simple interface, manag
 
 * **Simple interface.** One card per analysis, then one page with drag-and-drop slots, a preview and Save to project that show which variable types they accept.
 * **Project management.** A home page lists your projects. Inside each, results are kept in chapters with their own row filters, and can be edited, reordered or moved.
-* **The complete project, in R.** **⋮ > Project folder** (the project's three-dot menu) downloads one folder (as a zip) with the R script, the prepared data (`.RData`) and the report (`.html` and `.qmd`). The script uses base R only and does not need statstudio, so you can continue working in R. Its plots are simplified versions of those in the app.
+* **The complete project, in R.** **⋮ > Project folder** (the project's three-dot menu) downloads one folder (as a zip) with the source data, `1_data.R`, the prepared `data.RData`, `2_analysis.R` and the report (`.html` and `.qmd`). The scripts use base R only and do not need statstudio, so you can continue working in R. Their plots are simplified versions of those in the app.
 * **A way into R coding.** The script is laid out by chapter and analysis, with comments, and can be run one section at a time. It is a working starting point to learn from and to extend with more advanced methods.
 * **Preparation is recorded.** New columns, transforms, bins, merged categories and filters are saved as project steps and written into the script.
 * **Results in plain language.** Tables and plots come with a written summary, information pop-ups and an "About this method" text.

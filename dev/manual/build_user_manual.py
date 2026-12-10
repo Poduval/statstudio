@@ -320,7 +320,7 @@ MANUAL = f"""
   {fig("export-menu.png", "The three-dot menu of a project.")}
   <table>
     <tr><th>Menu entry</th><th>You get</th></tr>
-    <tr><td><b>Project folder</b></td><td>A zip with a folder named after the project: <code>&lt;name&gt;.R</code> (full base-R code), <code>&lt;name&gt;.RData</code> (prepared data as <code>data</code>), <code>&lt;name&gt;.Rproj</code> (double-click to open in RStudio), <code>&lt;name&gt;-report.html</code>, <code>&lt;name&gt;.qmd</code> with <code>figures/</code>. Large data sets add a <code>.csv</code>.</td></tr>
+    <tr><td><b>Project folder</b></td><td>A zip with a folder named after the project: the source data as <code>.csv</code>, <code>1_data.R</code> (reads it and prepares the data), <code>data.RData</code> (prepared data as <code>data</code>), <code>2_analysis.R</code> (the analyses, base R), <code>3_report.qmd</code> with <code>figures/</code>, <code>3_report.html</code> and <code>&lt;name&gt;.Rproj</code> (double-click to open in RStudio).</td></tr>
     <tr><td><b>Report (HTML)</b></td><td>One self-contained file: chapters, conclusions, numbered tables and figures, notes, and a methods and reproducibility appendix (data fingerprint, R and package versions). Prints cleanly to PDF from the browser.</td></tr>
     <tr><td><b>Quarto / R Markdown / Markdown</b></td><td>The same report as editable text with a <code>figures/</code> folder.</td></tr>
     <tr><td><b>View R code</b></td><td>A base-R script that reproduces the project. Use the copy icon to put it on the clipboard.</td></tr>

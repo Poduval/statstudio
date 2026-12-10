@@ -58,12 +58,15 @@ Apart from the report formats on the Report tab, saving and exporting is done fr
 
 **⋮ > Project folder** (the three-dot menu of a project on the home page) downloads a zip with one folder named after the project:
 
-* `<name>.R`: the full R code (base R only).
-* `<name>.RData`: the prepared data (after your preparation steps and column types), as the object `data`.
+* `<data>.csv`: the source data as imported (uploads and Data library data sets alike).
+* `1_data.R`: reads the `.csv`, sets the column types, applies your preparation steps and saves the result as `data.RData`.
+* `data.RData`: the prepared data, as the object `data`.
+* `2_analysis.R`: loads `data.RData` and runs every analysis (base R only).
+* `3_report.qmd`: the report as Quarto, with its `figures/` folder. Use the other entries of the menu for R Markdown (`.Rmd`) instead.
+* `3_report.html`: the self-contained report.
 * `<name>.Rproj`: an RStudio project file; double-click it to open the folder as a project in RStudio.
-* `<name>-report.html`: the self-contained report.
-* `<name>.qmd`: the same report as Quarto, with its `figures/` folder. Use the other entries of the menu for R Markdown (`.Rmd`) instead.
-* `<name>.csv`: only for large data sets, which the R code reads from a file instead of embedding.
+
+Run `1_data.R` and then `2_analysis.R` with the folder as the working directory.
 
 ## Export
 
