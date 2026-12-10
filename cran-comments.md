@@ -16,7 +16,8 @@ set this option to a folder under `tempdir()`.
   `_R_CHECK_FORCE_SUGGESTS_=true`
 * GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release and
   oldrel-1)
-* win-builder, R-devel: TODO add the result before submitting
+* win-builder, R-devel (2026-12-09 r91045): 0 errors, 0 warnings, 1 note
+  ("New submission")
 
 ## R CMD check results
 
