@@ -38,6 +38,8 @@ test_that("launchers run the matching installed app directory", {
 test_that("there is exactly one app and no unlisted app directories in inst/", {
   root <- system.file(package = "statstudio")
   dirs <- list.dirs(root, recursive = FALSE, full.names = FALSE)
+  # Installs that keep the examples (as covr does) add R-ex/, with app.R from ?app
+  dirs <- setdiff(dirs, "R-ex")
   app_dirs <- dirs[file.exists(file.path(root, dirs, "app.R"))]
   expect_setequal(app_dirs, unname(apps))
 })
