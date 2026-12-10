@@ -52,10 +52,10 @@ Chapter <- new_class(
   properties = list(
     id = class_character,
     title = class_character,
-    filter = Filter,
+    filter = RowFilter,
     items = class_list
   ),
-  constructor = function(title = "Untitled chapter", filter = Filter(),
+  constructor = function(title = "Untitled chapter", filter = RowFilter(),
                          items = list(), id = "") {
     new_object(S7_object(), id = id, title = title, filter = filter, items = items)
   },
@@ -172,7 +172,7 @@ project_get_item <- function(project, chapter_id, item_id) {
 #' @param filter Row filter of the chapter.
 #' @return The modified project.
 #' @noRd
-project_add_chapter <- function(project, title = "Untitled chapter", filter = Filter()) {
+project_add_chapter <- function(project, title = "Untitled chapter", filter = RowFilter()) {
   nxt <- project_next_id(project, "c")
   project <- nxt$project
   project@chapters <- c(project@chapters, list(Chapter(title, filter, id = nxt$id)))

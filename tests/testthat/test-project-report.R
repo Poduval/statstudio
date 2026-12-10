@@ -2,7 +2,7 @@ report_project <- function() {
   d <- datasets::ToothGrowth
   d$dose <- factor(d$dose)
   p <- Project(d, "Tooth <b>growth</b> study", "ToothGrowth")
-  p <- project_add_chapter(p, "Vitamin C", Filter(list(FilterCondition("supp", "==", "VC"))))
+  p <- project_add_chapter(p, "Vitamin C", RowFilter(list(FilterCondition("supp", "==", "VC"))))
   c1 <- p@chapters[[1]]@id
   p <- project_add_item(p, c1, Item("analysis", "descriptives",
     roles = list(vars = "len", group = "dose"), opts = list(stats = c("n", "mean"), digits = 2)))
@@ -62,7 +62,7 @@ test_that("figure and table numbers run through the whole report", {
 test_that("empty projects and unreadable filters still produce a report", {
   p <- Project(datasets::iris, "Empty")
   expect_match(build_report(p), "no chapters yet", fixed = TRUE)
-  p <- project_add_chapter(p, "Broken", Filter(list(FilterCondition("zzz", "==", 1))))
+  p <- project_add_chapter(p, "Broken", RowFilter(list(FilterCondition("zzz", "==", 1))))
   html <- build_report(p)
   expect_match(html, "filter could not be applied", fixed = TRUE)
   expect_match(html, "This chapter has no items", fixed = TRUE)

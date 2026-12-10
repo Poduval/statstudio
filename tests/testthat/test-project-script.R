@@ -29,7 +29,7 @@ run_script <- function(project, cache = NULL) {
 item <- function(analysis, roles, opts = list()) Item("analysis", analysis, roles = roles, opts = opts)
 
 # Project with one item per case, in a chapter with the given filter.
-project_with <- function(items, filter = Filter(), data = script_data(), overrides = character()) {
+project_with <- function(items, filter = RowFilter(), data = script_data(), overrides = character()) {
   p <- Project(data, "Script test", "script data", overrides = overrides)
   p <- project_add_chapter(p, "Main", filter)
   cid <- p@chapters[[1]]@id
@@ -43,7 +43,7 @@ engine <- function(p, i) {      # the app's result for item i of the first chapt
 }
 
 test_that("the script rebuilds the typed data and the chapter subset exactly", {
-  flt <- Filter(list(FilterCondition("supp", "==", "VC"), FilterCondition("len", ">", 10)))
+  flt <- RowFilter(list(FilterCondition("supp", "==", "VC"), FilterCondition("len", ">", 10)))
   p <- project_with(list(item("descriptives", list(vars = "len"), list(stats = "mean"))), flt,
                     overrides = c(dose = "categorical"))
   r <- run_script(p)
@@ -63,7 +63,7 @@ test_that("every filter operator selects the same rows as the app", {
     FilterCondition("len", "==", 4.2), FilterCondition("len", "!=", 4.2),
     FilterCondition("len", "is_na"), FilterCondition("grp3", "not_na"))
   for (op in ops) for (combine in c("and", "or")) {
-    f <- Filter(list(op, FilterCondition("other", ">", 5)), combine)
+    f <- RowFilter(list(op, FilterCondition("other", ">", 5)), combine)
     p <- project_with(list(item("descriptives", list(vars = "other"), list(stats = "n"))), f, d)
     cd <- chapter_data(p, p@chapters[[1]])
     info <- describe_filter(f)
@@ -239,7 +239,7 @@ test_that("user text can never become code", {
   d <- data.frame(a = c("say \"hi\"", ")-\"", "it's `x`"), `weird col` = c(1, 2, 3),
                   check.names = FALSE, stringsAsFactors = FALSE)
   q <- Project(d, "q")
-  q <- project_add_chapter(q, "c", Filter(list(FilterCondition("a", "==", "say \"hi\""))))
+  q <- project_add_chapter(q, "c", RowFilter(list(FilterCondition("a", "==", "say \"hi\""))))
   q <- project_add_item(q, q@chapters[[1]]@id, Item("analysis", "descriptives",
         roles = list(vars = "weird col"), opts = list(stats = "n")))
   rq <- run_script(q)
@@ -253,8 +253,8 @@ test_that("items that cannot run, missing generators and bad chapters are commen
     item("tests", list(x = "no_such_column")),
     Item("note", text = "keep in mind"),
     item("anova", list(response = "len", factors = "supp"))))
-  p <- project_add_chapter(p, "Broken", Filter(list(FilterCondition("zzz", "==", 1))))
-  p <- project_add_chapter(p, "Empty", Filter(list(FilterCondition("len", ">", 1000))))
+  p <- project_add_chapter(p, "Broken", RowFilter(list(FilterCondition("zzz", "==", 1))))
+  p <- project_add_chapter(p, "Empty", RowFilter(list(FilterCondition("len", ">", 1000))))
   text <- build_script(p)
   expect_match(text, "Not included, it could not be computed", fixed = TRUE)
   expect_match(text, "# Note: keep in mind", fixed = TRUE)

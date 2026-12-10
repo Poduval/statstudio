@@ -70,7 +70,7 @@ test_that("the wizard analyses the chapter's filtered rows and says so when the 
   state <- tg_state()
   cid <- shiny::isolate(state$rv$active)
   state$update(function(p) project_set_chapter(p, cid,
-    filter = Filter(list(FilterCondition("supp", "==", "VC")))))
+    filter = RowFilter(list(FilterCondition("supp", "==", "VC")))))
   shiny::testServer(mod_wizard_server,
                     args = list(analysis = get_analysis("descriptives"), state = state), {
     session$setInputs(roles = list(vars = list("len"), group = list()),
@@ -80,7 +80,7 @@ test_that("the wizard analyses the chapter's filtered rows and says so when the 
     expect_equal(nrow(run_state()$result@payload$data), 30L)
   })
   state$update(function(p) project_set_chapter(p, cid,
-    filter = Filter(list(FilterCondition("len", ">", 1000)))))
+    filter = RowFilter(list(FilterCondition("len", ">", 1000)))))
   shiny::testServer(mod_wizard_server,
                     args = list(analysis = get_analysis("descriptives"), state = state), {
     session$setInputs(roles = list(vars = list("len"), group = list()))

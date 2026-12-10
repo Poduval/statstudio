@@ -56,9 +56,9 @@ test_that("each step matches a direct R calculation", {
 })
 
 test_that("a filter step applies to every chapter, chapter filters narrow further", {
-  p <- prep_project(list(prep_filter(Filter(list(FilterCondition("supp", "==", "VC"))))))
+  p <- prep_project(list(prep_filter(RowFilter(list(FilterCondition("supp", "==", "VC"))))))
   expect_true(all(project_data(p)$supp == "VC"))
-  p <- project_set_chapter(p, "c1", filter = Filter(list(FilterCondition("len", ">", 20))))
+  p <- project_set_chapter(p, "c1", filter = RowFilter(list(FilterCondition("len", ">", 20))))
   cd <- chapter_data(p, p@chapters[[1]], project_data(p))
   expect_lt(cd$n_kept, nrow(project_data(p)))
   expect_equal(cd$n_total, nrow(project_data(p)))
@@ -71,7 +71,7 @@ test_that("bad steps are refused or skipped with a reason, never crash", {
   expect_match(prep_check_add(p, prep_compute("", "len", "+", 1, FALSE)), "name")
   expect_match(prep_check_add(p, prep_bin("b", "len", "breaks", breaks = NA_real_)), "cut points")
   expect_match(prep_check_add(p, prep_merge("m", "grp3", character(), "x")), "Choose")
-  expect_match(prep_check_add(p, prep_filter(Filter(list(FilterCondition("len", ">", 1000))))), "no rows")
+  expect_match(prep_check_add(p, prep_filter(RowFilter(list(FilterCondition("len", ">", 1000))))), "no rows")
   expect_length(prep_check_add(p, prep_transform("len", "len", "sqrt")), 0L)   # may replace itself
 
   # removing the step another depends on skips the later one and says so
@@ -83,7 +83,7 @@ test_that("bad steps are refused or skipped with a reason, never crash", {
 
 test_that("steps change the cache key and survive save and load", {
   p0 <- prep_project()
-  steps <- list(prep_filter(Filter(list(FilterCondition("len", ">", 5)))),
+  steps <- list(prep_filter(RowFilter(list(FilterCondition("len", ">", 5)))),
                 prep_compute("x2", "len", "*", 2, FALSE),
                 prep_bin("bb", "len", "width", 3), prep_merge("g2", "grp3", c("a", "b"), "ab"))
   p <- prep_project(steps)
@@ -101,7 +101,7 @@ test_that("steps change the cache key and survive save and load", {
 
 test_that("the exported script rebuilds the prepared data exactly", {
   p <- prep_project(list(
-    prep_filter(Filter(list(FilterCondition("flag", "==", "u"), FilterCondition("len", ">", 3)))),
+    prep_filter(RowFilter(list(FilterCondition("flag", "==", "u"), FilterCondition("len", ">", 3)))),
     prep_compute("sum2", "len", "+", "other", TRUE),
     prep_transform("lg", "len", "log10"),
     prep_transform("rk", "other", "rank"),

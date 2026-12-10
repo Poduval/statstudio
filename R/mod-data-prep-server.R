@@ -102,7 +102,7 @@ mod_data_prep_server <- function(id, state) {
         filter = {
           op <- input$f_op
           val <- if (op %in% .filter_ops_no_value) NULL else input$f_val
-          prep_filter(Filter(list(FilterCondition(input$f_col, op, val))))
+          prep_filter(RowFilter(list(FilterCondition(input$f_col, op, val))))
         })
     }
     observeEvent(input$add, {

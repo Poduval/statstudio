@@ -36,7 +36,7 @@ project_filter_server <- function(input, output, session, state, chapter, edit_c
       if (!length(conds)) p(class = "muted", "No filter: all rows are used."),
       if (length(conds)) div(class = "filter-chips",
         lapply(seq_along(conds), function(i) {
-          span(class = "fchip", describe_filter(Filter(list(conds[[i]]))),
+          span(class = "fchip", describe_filter(RowFilter(list(conds[[i]]))),
                tags$button(type = "button", `aria-label` = "Remove filter", `data-set-input` = ns("filter_remove"),
                            `data-value` = i, HTML("&times;")))
         })),
@@ -77,7 +77,7 @@ project_filter_server <- function(input, output, session, state, chapter, edit_c
     req(col, op)
     val <- if (op %in% .filter_ops_no_value) NULL else input$f_val
     cond <- FilterCondition(col, op, val)
-    problems <- filter_problems(Filter(list(cond)), state$data())
+    problems <- filter_problems(RowFilter(list(cond)), state$data())
     if (length(problems)) {
       studio_toast(session, problems[[1L]], "warn")
       return()

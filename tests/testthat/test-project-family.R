@@ -2,7 +2,7 @@
 
 family_project <- function(items) {
   p <- Project(apply_types(datasets::iris), "Family", "iris")
-  p <- project_add_chapter(p, "Main", Filter())
+  p <- project_add_chapter(p, "Main", RowFilter())
   cid <- p@chapters[[1]]@id
   for (it in items) p <- project_add_item(p, cid, it)
   p

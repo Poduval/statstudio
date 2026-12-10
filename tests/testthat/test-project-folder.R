@@ -31,7 +31,7 @@ test_that("the project folder holds source data, 1_data.R, data.RData, 2_analysi
 
 test_that("1_data.R then 2_analysis.R run in the project folder and rebuild the prepared data", {
   p <- demo_folder_project()
-  p <- project_add_step(p, prep_filter(Filter(list(FilterCondition("supp", "==", "VC")))))
+  p <- project_add_step(p, prep_filter(RowFilter(list(FilterCondition("supp", "==", "VC")))))
   p <- project_add_step(p, prep_transform("log_len", "len", "log"))
   dir <- withr::local_tempdir()
   write_project_folder(p, dir, "qmd")

@@ -6,7 +6,7 @@ tg <- function() {
 
 test_that("filters select rows, treat NA as non-matching and drop unused levels", {
   d <- data.frame(sex = factor(c("m", "f", "m", NA)), age = c(20, 30, NA, 50))
-  f <- function(...) Filter(list(FilterCondition(...)))
+  f <- function(...) RowFilter(list(FilterCondition(...)))
   expect_equal(nrow(apply_filter(d, f("sex", "==", "m"))), 2L)
   expect_equal(nrow(apply_filter(d, f("sex", "!=", "m"))), 1L)   # NA sex is not "!= m"
   expect_equal(apply_filter(d, f("age", ">", 25))$age, c(30, 50))
@@ -14,26 +14,26 @@ test_that("filters select rows, treat NA as non-matching and drop unused levels"
   expect_equal(nrow(apply_filter(d, f("age", "is_na"))), 1L)
   expect_equal(levels(apply_filter(d, f("sex", "==", "f"))$sex), "f")
 
-  both <- Filter(list(FilterCondition("sex", "==", "m"), FilterCondition("age", ">", 25)))
+  both <- RowFilter(list(FilterCondition("sex", "==", "m"), FilterCondition("age", ">", 25)))
   expect_equal(nrow(apply_filter(d, both)), 0L)
-  either <- Filter(list(FilterCondition("sex", "==", "m"), FilterCondition("age", ">", 25)), "or")
+  either <- RowFilter(list(FilterCondition("sex", "==", "m"), FilterCondition("age", ">", 25)), "or")
   expect_equal(nrow(apply_filter(d, either)), 4L)  # sex m: rows 1,3; age > 25: rows 2,4
 })
 
 test_that("filter problems are reported instead of crashing", {
   d <- data.frame(sex = factor(c("m", "f")), age = c(20, 30))
-  expect_match(filter_problems(Filter(list(FilterCondition("zzz", "==", 1))), d), "not in the data")
-  expect_match(filter_problems(Filter(list(FilterCondition("sex", ">", 1))), d), "numeric")
-  expect_match(filter_problems(Filter(list(FilterCondition("age", ">", "abc"))), d), "number")
-  expect_match(filter_problems(Filter(list(FilterCondition("sex", "==", NULL))), d), "value")
-  expect_error(apply_filter(d, Filter(list(FilterCondition("zzz", "==", 1)))), "not in the data")
-  expect_length(filter_problems(Filter(), d), 0L)
+  expect_match(filter_problems(RowFilter(list(FilterCondition("zzz", "==", 1))), d), "not in the data")
+  expect_match(filter_problems(RowFilter(list(FilterCondition("sex", ">", 1))), d), "numeric")
+  expect_match(filter_problems(RowFilter(list(FilterCondition("age", ">", "abc"))), d), "number")
+  expect_match(filter_problems(RowFilter(list(FilterCondition("sex", "==", NULL))), d), "value")
+  expect_error(apply_filter(d, RowFilter(list(FilterCondition("zzz", "==", 1)))), "not in the data")
+  expect_length(filter_problems(RowFilter(), d), 0L)
 })
 
 test_that("filters are described in words and survive a list round trip", {
-  f <- Filter(list(FilterCondition("sex", "==", "male"), FilterCondition("age", ">=", 18)))
+  f <- RowFilter(list(FilterCondition("sex", "==", "male"), FilterCondition("age", ">=", 18)))
   expect_equal(describe_filter(f), "sex = male and age ≥ 18")
-  expect_equal(describe_filter(Filter()), "No filter")
+  expect_equal(describe_filter(RowFilter()), "No filter")
   expect_equal(filter_to_list(filter_from_list(filter_to_list(f))), filter_to_list(f))
 })
 
@@ -71,7 +71,7 @@ test_that("duplicating a chapter copies items with new ids and keeps order", {
 
 test_that("an item resolves against the chapter's filtered data", {
   p <- Project(tg())
-  p <- project_add_chapter(p, "VC only", Filter(list(FilterCondition("supp", "==", "VC"))))
+  p <- project_add_chapter(p, "VC only", RowFilter(list(FilterCondition("supp", "==", "VC"))))
   cid <- p@chapters[[1]]@id
   p <- project_add_item(p, cid, Item("analysis", "descriptives",
                                      roles = list(vars = "len"),
@@ -87,13 +87,13 @@ test_that("an item resolves against the chapter's filtered data", {
 
 test_that("same analysis in two chapters gives different results per filter", {
   p <- Project(tg())
-  p <- project_add_chapter(p, "VC", Filter(list(FilterCondition("supp", "==", "VC"))))
+  p <- project_add_chapter(p, "VC", RowFilter(list(FilterCondition("supp", "==", "VC"))))
   vc <- p@chapters[[1]]@id
   p <- project_add_item(p, vc, Item("analysis", "descriptives", roles = list(vars = "len"),
                                     opts = list(stats = "mean")))
   p <- project_duplicate_chapter(p, vc, "OJ")
   oj <- p@chapters[[2]]@id
-  p <- project_set_chapter(p, oj, filter = Filter(list(FilterCondition("supp", "==", "OJ"))))
+  p <- project_set_chapter(p, oj, filter = RowFilter(list(FilterCondition("supp", "==", "OJ"))))
   res <- lapply(p@chapters, function(ch) resolve_item(p, ch@id, ch@items[[1]]@id))
   expect_true(all(vapply(res, function(r) r$status == "ok", logical(1))))
   expect_false(identical(res[[1]]$key, res[[2]]$key))
@@ -121,9 +121,9 @@ test_that("resolve_item reports problems as statuses, never errors", {
   expect_equal(st(p, 4), "note")
   expect_equal(st(p, 5), "error")
 
-  p <- project_set_chapter(p, cid, filter = Filter(list(FilterCondition("zzz", "==", 1))))
+  p <- project_set_chapter(p, cid, filter = RowFilter(list(FilterCondition("zzz", "==", 1))))
   expect_equal(st(p, 2), "filter_error")
-  p <- project_set_chapter(p, cid, filter = Filter(list(FilterCondition("len", ">", 1000))))
+  p <- project_set_chapter(p, cid, filter = RowFilter(list(FilterCondition("len", ">", 1000))))
   expect_equal(st(p, 2), "empty")
 })
 
@@ -143,7 +143,7 @@ test_that("the cache is reused until spec, filter or data change", {
 
   p2 <- project_update_item(p, cid, iid, roles = list(vars = c("len", "dose")))
   expect_false(identical(resolve_item(p2, cid, iid, cache)$key, r1$key))
-  p3 <- project_set_chapter(p, cid, filter = Filter(list(FilterCondition("supp", "==", "OJ"))))
+  p3 <- project_set_chapter(p, cid, filter = RowFilter(list(FilterCondition("supp", "==", "OJ"))))
   expect_false(identical(resolve_item(p3, cid, iid, cache)$key, r1$key))
   p4 <- Project(tg()[-1, ]); p4@chapters <- p@chapters
   expect_false(identical(resolve_item(p4, cid, iid, cache)$key, r1$key))
@@ -207,7 +207,7 @@ test_that("a moved item survives save and load in its new position", {
 test_that("an item moves to another chapter, keeps its id and uses the new chapter's rows", {
   p <- Project(tg())
   p <- project_add_chapter(p, "All")
-  p <- project_add_chapter(p, "VC", Filter(list(FilterCondition("supp", "==", "VC"))))
+  p <- project_add_chapter(p, "VC", RowFilter(list(FilterCondition("supp", "==", "VC"))))
   a <- p@chapters[[1]]@id; b <- p@chapters[[2]]@id
   p <- project_add_item(p, a, Item("analysis", "descriptives", roles = list(vars = "len"),
                                    opts = list(stats = "n", digits = 0)))

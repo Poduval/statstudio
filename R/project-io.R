@@ -185,7 +185,7 @@ project_from_list <- function(x) {
       FilterCondition(chr_field(cond$column), chr_field(cond$op), decode_value(cond$value))
     })
     Chapter(title = chr_field(ch$title),
-            filter = Filter(conds, chr_field(ch$filter$combine)),
+            filter = RowFilter(conds, chr_field(ch$filter$combine)),
             items = items_in(ch$items), id = chr_field(ch$id))
   })
   project <- Project(decode_data(x$data), name = chr_field(x$name),

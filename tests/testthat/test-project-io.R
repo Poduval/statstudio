@@ -12,7 +12,7 @@ tricky_data <- function() {
 
 demo_project <- function() {
   p <- Project(tricky_data(), "My study", "tricky", overrides = c(id = "categorical"))
-  p <- project_add_chapter(p, "Males", Filter(list(
+  p <- project_add_chapter(p, "Males", RowFilter(list(
     FilterCondition("g", "in", c("lo", "hi")), FilterCondition("x", ">", 1)), "or"))
   cid <- p@chapters[[1]]@id
   p <- project_add_item(p, cid, Item("analysis", "descriptives", title = "Overview",
@@ -51,7 +51,7 @@ test_that("non-finite numbers, integers and names are preserved", {
 
 test_that("a reloaded project resolves to the same results and cache keys", {
   p <- Project(datasets::ToothGrowth, "tg", "ToothGrowth")
-  p <- project_add_chapter(p, "VC", Filter(list(FilterCondition("supp", "==", "VC"))))
+  p <- project_add_chapter(p, "VC", RowFilter(list(FilterCondition("supp", "==", "VC"))))
   cid <- p@chapters[[1]]@id
   p <- project_add_item(p, cid, Item("analysis", "descriptives",
     roles = list(vars = "len"), opts = list(stats = c("n", "mean"), digits = 2)))

@@ -1,5 +1,5 @@
 # ==== Project: row filters ====
-# A chapter's subset ("males only") is stored as a structured `Filter`, never
+# A chapter's subset ("males only") is stored as a structured `RowFilter`, never
 # as R code, so it can be built in the UI, printed in reports in plain words,
 # saved as JSON and checked against the data.
 
@@ -39,8 +39,8 @@ FilterCondition <- new_class(
 #'
 #' An empty filter keeps every row.
 #' @noRd
-Filter <- new_class(
-  "Filter",
+RowFilter <- new_class(
+  "RowFilter",
   properties = list(
     conditions = class_list,
     combine = class_character
@@ -166,7 +166,7 @@ filter_to_list <- function(filter) {
 #' Inverse of `filter_to_list()`.
 #' @noRd
 filter_from_list <- function(x) {
-  Filter(
+  RowFilter(
     conditions = lapply(x$conditions, function(cond) {
       FilterCondition(cond$column, cond$op, cond$value)
     }),

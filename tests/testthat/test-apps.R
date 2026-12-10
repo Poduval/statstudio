@@ -43,3 +43,11 @@ test_that("there is exactly one app and no unlisted app directories in inst/", {
   app_dirs <- dirs[file.exists(file.path(root, dirs, "app.R"))]
   expect_setequal(app_dirs, unname(apps))
 })
+
+test_that("no object in the package hides a base R function", {
+  # code run inside the namespace (covr's load script) expects the base one
+  mine <- ls(asNamespace("statstudio"), all.names = TRUE)
+  shared <- intersect(mine, ls(baseenv(), all.names = TRUE))
+  # %||% is the one exception: the same function, needed before R 4.4
+  expect_equal(setdiff(shared[!startsWith(shared, ".")], "%||%"), character())
+})

@@ -38,7 +38,7 @@ PrepStep <- new_class(
 )
 
 #' Build a `filter` step from a structured row filter.
-#' @param filter A `Filter` object.
+#' @param filter A `RowFilter` object.
 #' @return A `PrepStep`.
 #' @noRd
 prep_filter <- function(filter) PrepStep("filter", params = filter_to_list(filter))
