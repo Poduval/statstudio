@@ -74,7 +74,8 @@ script_oneline <- function(x) trimws(gsub("[\r\n]+", " ", as.character(x)))
 
 # File name the script reads the data from when it is not embedded.
 script_data_file <- function(project) {
-  paste0(slugify(project@data_name), ".csv")
+  base <- slugify(project@data_name)
+  paste0(if (nzchar(base)) base else "data", ".csv")
 }
 
 # The user's note as comments, keeping its lines.
@@ -96,13 +97,13 @@ script_embeds_data <- function(project, embed_limit = 20000L) {
 
 #' Lines that create `data` (embedded CSV, or read from a file when large).
 #' @noRd
-script_data_lines <- function(project, embed_limit = 20000L) {
+script_data_lines <- function(project, embed_limit = 20000L, embed = TRUE) {
   df <- project@data
   tmp <- tempfile(fileext = ".csv")
   on.exit(unlink(tmp), add = TRUE)
   utils::write.csv(df, tmp, row.names = FALSE, fileEncoding = "UTF-8")
   csv <- readLines(tmp, encoding = "UTF-8", warn = FALSE)
-  if (script_embeds_data(project, embed_limit)) {
+  if (embed && script_embeds_data(project, embed_limit)) {
     text <- paste(csv, collapse = "\n")
     dashes <- "-"
     while (grepl(paste0(")", dashes, "\""), text, fixed = TRUE)) dashes <- paste0(dashes, "-")
@@ -113,8 +114,8 @@ script_data_lines <- function(project, embed_limit = 20000L) {
       "                 check.names = FALSE, stringsAsFactors = FALSE)")
   } else {
     c(script_banner("SECTION: Data"),
-      "# The data set is large, so it is read from a file. Keep that .csv next to this",
-      sprintf("# script (it is in the saved project folder; %s rows, %d columns).",
+      "# The data set is read from a file. Keep that .csv next to this script",
+      sprintf("# (it is in the saved project folder; %s rows, %d columns).",
               format(nrow(df), big.mark = ","), ncol(df)),
       sprintf("data <- read.csv(%s, check.names = FALSE, stringsAsFactors = FALSE,",
               script_str(script_data_file(project))),
@@ -185,26 +186,85 @@ script_filter_lines <- function(filter, df, name) {
 #' Build the R script of a project.
 #'
 #' @param cache Optional result cache (see `new_result_cache()`).
+#' @param part `"all"`: one self-contained script (data embedded when small);
+#'   `"data"`: the script that reads the source file, types and prepares the
+#'   data and saves it as `data.RData`; `"analysis"`: the script that loads
+#'   `data.RData` and runs the chapters (the two parts of the project folder).
 #' @return One string. Items that cannot be computed, and analyses without a
 #'   script generator, appear as comments.
 #' @noRd
-build_script <- function(project, cache = NULL, now = Sys.time()) {
+build_script <- function(project, cache = NULL, now = Sys.time(), part = c("all", "data", "analysis")) {
+  part <- match.arg(part)
   base <- project_data(project)
-  out <- c(
-    script_comment(paste("Analysis script for the STATS Studio project:", project@name), "# "),
+  out <- c(script_header_lines(project, base, now, part), "")
+  if (part == "analysis") {
+    out <- c(out, script_load_lines(project))
+  } else {
+    out <- c(out,
+      script_data_lines(project, embed = part == "all"), "",
+      script_type_lines(project@data, apply_types(project@data, project@overrides)), "",
+      script_prep_lines(project), if (length(project@steps)) "")
+    if (part == "data") {
+      out <- c(out, script_banner("SECTION: Save the prepared data"),
+               "# 2_analysis.R loads this file.",
+               "save(data, file = \"data.RData\")", "", "# End of script")
+    }
+  }
+  if (part != "data") out <- c(out, script_note(project@intro, "Introduction"), script_chapter_lines(project, base, cache))
+  if (part != "data") {
+    closing <- script_note(project@closing, "Closing remarks")
+    out <- c(out, "", script_banner("SECTION: End of script"), closing, if (length(closing)) "",
+             "# End of script")
+  }
+  text <- paste0(paste(out, collapse = "\n"), "\n")
+  parsed <- tryCatch(parse(text = text, keep.source = FALSE), error = function(e) e)
+  if (inherits(parsed, "error")) {
+    stop("The R script could not be generated: ", conditionMessage(parsed), call. = FALSE)
+  }
+  text
+}
+
+# Comment header of a script (what it is, how to run it).
+script_header_lines <- function(project, base, now, part) {
+  what <- switch(part,
+    all = "Analysis script for the STATS Studio project:",
+    data = "Step 1 (data) of the analysis, STATS Studio project:",
+    analysis = "Step 2 (analysis) of the analysis, STATS Studio project:")
+  how <- switch(part,
+    all = c("# Run it top to bottom, or one section at a time. Layout: Data, then",
+            "# (optional) data preparation, then each chapter with its analyses."),
+    data = c("# Reads the source data file, sets the column types and applies the data",
+             "# preparation steps, then saves the result as data.RData (object `data`).",
+             "# Run it with the project folder as the working directory."),
+    analysis = c("# Loads data.RData (made by 1_data.R) and runs each chapter with its analyses.",
+                 "# Run it with the project folder as the working directory, top to bottom",
+                 "# or one section at a time."))
+  c(script_comment(paste(what, project@name), "# "),
     script_comment(sprintf("Data: %s (%s rows x %d columns). Generated %s.", project@data_name,
                            format(nrow(base), big.mark = ","), ncol(base), format(now, "%Y-%m-%d %H:%M")), "# "),
     "#",
     "# Uses base R only (stats, graphics, utils). Statistical results match the app;",
     "# plots are simplified base-graphics versions of the figures in the app.",
-    "# Run it top to bottom, or one section at a time. Layout: Data, then",
-    "# (optional) data preparation, then each chapter with its analyses.",
-    "",
-    script_data_lines(project), "",
-    script_type_lines(project@data, apply_types(project@data, project@overrides)), "",
-    script_prep_lines(project), if (length(project@steps)) "",
-    script_note(project@intro, "Introduction"))
+    how)
+}
 
+# The analysis script's data section: load the prepared data.
+script_load_lines <- function(project) {
+  steps <- if (length(project@steps)) {
+    c("# Data preparation applied in 1_data.R, in this order:",
+      unlist(lapply(seq_along(project@steps), function(i) {
+        script_comment(sprintf("%d. %s", i, describe_step(project@steps[[i]])), "#   ")
+      }), use.names = FALSE))
+  }
+  c(script_banner("SECTION: Data"),
+    "# The prepared data (made by 1_data.R) is stored in data.RData as `data`.",
+    steps,
+    "load(\"data.RData\")", "")
+}
+
+# The chapters with their subsets and analyses.
+script_chapter_lines <- function(project, base, cache) {
+  out <- character()
   counter <- 0L
   for (i in seq_along(project@chapters)) {
     ch <- project@chapters[[i]]
@@ -250,21 +310,13 @@ build_script <- function(project, cache = NULL, now = Sys.time()) {
                code)
     }
   }
-  closing <- script_note(project@closing, "Closing remarks")
-  out <- c(out, "", script_banner("SECTION: End of script"), closing, if (length(closing)) "",
-           "# End of script")
-  text <- paste0(paste(out, collapse = "\n"), "\n")
-  parsed <- tryCatch(parse(text = text, keep.source = FALSE), error = function(e) e)
-  if (inherits(parsed, "error")) {
-    stop("The R script could not be generated: ", conditionMessage(parsed), call. = FALSE)
-  }
-  text
+  out
 }
 
 #' Write the R script of a project to `path` (UTF-8).
 #' @noRd
-write_script <- function(project, path, cache = NULL) {
-  writeLines(enc2utf8(build_script(project, cache)), path, useBytes = TRUE)
+write_script <- function(project, path, cache = NULL, part = "all") {
+  writeLines(enc2utf8(build_script(project, cache, part = part)), path, useBytes = TRUE)
   invisible(path)
 }
 

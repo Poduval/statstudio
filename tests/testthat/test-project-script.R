@@ -325,3 +325,15 @@ test_that("visualisation scripts run and reproduce the plotted data", {
     }
   }
 })
+
+test_that("the data and analysis parts split the script for the project folder", {
+  p <- project_with(list(item("descriptives", list(vars = "len"), list(stats = "mean"))))
+  d <- build_script(p, part = "data")
+  a <- build_script(p, part = "analysis")
+  expect_match(d, "save(data, file = \"data.RData\")", fixed = TRUE)
+  expect_match(d, ".csv", fixed = TRUE)
+  expect_no_match(d, "CHAPTER", fixed = TRUE)
+  expect_match(a, "load(\"data.RData\")", fixed = TRUE)
+  expect_match(a, "CHAPTER 1", fixed = TRUE)
+  expect_no_match(a, "read.csv", fixed = TRUE)
+})
