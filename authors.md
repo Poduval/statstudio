@@ -10,7 +10,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/Poduval/statstudio/blob/v1.0.0/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/Poduval/statstudio/blob/main/DESCRIPTION)
 
 Poduval R (2026). *statstudio: No-Code Statistical Workbench*. R package
 version 1.0.0, <https://poduval.github.io/statstudio/>.
