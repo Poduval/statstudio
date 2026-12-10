@@ -25,10 +25,16 @@ analysis_anova <- function() {
     ),
     options_ui = function(opt) {
       tagList(
-        checkboxInput(opt("interaction"), "Include interaction (two factors)", FALSE),
+        conditionalPanel(
+          sprintf("%s == 2", js_n_vars(opt, "factors")),
+          checkboxInput(opt("interaction"), "Include interaction (two factors)", FALSE)),
         checkboxInput(opt("posthoc"), "Post-hoc pairwise comparisons", TRUE),
-        selectInput(opt("posthoc_method"), "Post-hoc method", choices = posthoc_choices),
-        selectInput(opt("adjust"), "p-value adjustment (pairwise t / Wilcoxon)", choices = adjust_choices),
+        conditionalPanel(
+          js_opt(opt, "posthoc"),
+          selectInput(opt("posthoc_method"), "Post-hoc method", choices = posthoc_choices)),
+        conditionalPanel(
+          sprintf("%s && %s != 'tukey'", js_opt(opt, "posthoc"), js_opt(opt, "posthoc_method")),
+          selectInput(opt("adjust"), "p-value adjustment", choices = adjust_choices)),
         sliderInput(opt("alpha"), "Significance level (alpha)", 0.01, 0.10, 0.05, step = 0.01)
       )
     },

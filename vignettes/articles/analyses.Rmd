@@ -10,7 +10,7 @@ description: "Every analysis in STATS Studio: variables, options, tables and plo
 All analyses share one page with three panes, no Next button: the variable list on the left, the variable slots and options in the middle, and the result on the right. Each pane scrolls on its own.
 
 1. **Variables**: drag variables from the list on the left into the slots, or click a variable and then a slot. Each slot says whether it is *required* or *optional* and which variable types it accepts (numeric, categorical, or any). A variable of the wrong type is refused with a clear message.
-2. **Options**: sensible defaults; change only what you need.
+2. **Options**: sensible defaults; change only what you need. Only the options that apply to the chosen test or chart, and to the variables in the slots, are shown.
 3. **Result**: press **Preview** to see a plain-language conclusion, a copyable methods paragraph, tables that download as CSV, and plots that download as PNG. The **Plot options** panel changes how the plots look (titles, bins, trend lines and so on) and the plots update at once. You can add notes here too.
 
 Nothing is added to your project until you press **Save to project**. Next to it, **Save in** chooses the chapter (or a new one). Editing a saved item reopens this page; **Update item** saves the changes.

@@ -23,17 +23,24 @@ analysis_visualisation <- function() {
       tagList(
         radioButtons(opt("type"), "Chart type",
                      choices = stats::setNames(names(viz_types), unname(viz_types))),
-        selectInput(opt("stat"), "Bar height (when a Y variable is given)",
-                    choices = stats::setNames(names(viz_bar_stats), unname(viz_bar_stats)),
-                    selected = "mean"))
+        conditionalPanel(
+          sprintf("%s == 'bar' && %s > 0", js_opt(opt, "type"), js_n_vars(opt, "y")),
+          selectInput(opt("stat"), "Bar height",
+                      choices = stats::setNames(names(viz_bar_stats), unname(viz_bar_stats)),
+                      selected = "mean")))
     },
     plot_options_ui = function(popt) {
+      # the chart type is an analysis option, next to the plot option inputs
+      type <- sprintf("input['%s']", sub("popt_$", "opt_type", popt("")))
+      only <- function(types, input) {
+        conditionalPanel(sprintf("%s.indexOf(%s) >= 0", jsonlite::toJSON(types), type), input)
+      }
       tagList(
         textInput(popt("title"), "Title (blank for automatic)", ""),
-        checkboxInput(popt("trend"), "Scatter: add a linear trend line", FALSE),
-        checkboxInput(popt("points"), "Line: mark the data points", TRUE),
-        checkboxInput(popt("horizontal"), "Bar and box: horizontal", FALSE),
-        checkboxInput(popt("pct_labels"), "Pie: show percentages", TRUE))
+        only("scatter", checkboxInput(popt("trend"), "Add a linear trend line", FALSE)),
+        only("line", checkboxInput(popt("points"), "Mark the data points", TRUE)),
+        only(c("bar", "box"), checkboxInput(popt("horizontal"), "Horizontal", FALSE)),
+        only("pie", checkboxInput(popt("pct_labels"), "Show percentages", TRUE)))
     },
     run = run_visualisation,
     script = script_visualisation,

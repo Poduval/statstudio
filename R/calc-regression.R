@@ -10,6 +10,11 @@ calc_correlation <- function(data, vars, method = "pearson", conf_level = 0.95) 
     stop("Correlation needs numeric variables only.", call. = FALSE)
   }
   d <- data[vars]
+  flat <- vars[vapply(d, function(x) length(unique(x[!is.na(x)])) < 2L, logical(1))]
+  if (length(flat)) {
+    stop(sprintf("No correlation can be computed for %s: it needs at least two different values.",
+                 paste(sprintf("\"%s\"", flat), collapse = ", ")), call. = FALSE)
+  }
   r <- suppressWarnings(stats::cor(d, use = "pairwise.complete.obs", method = method))
   lab <- coef_label[[method]]
   pairs <- utils::combn(vars, 2L, simplify = FALSE)

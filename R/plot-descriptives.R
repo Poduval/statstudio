@@ -15,6 +15,7 @@ plot_desc_hist <- function(result, popts) {
   dens <- opt_flag(popts, "density", FALSE)
   for (v in p$num_vars) {
     x <- stats::na.omit(p$data[[v]])
+    if (!length(x)) { plot_no_values(v); next }
     graphics::hist(x, breaks = bins, freq = !dens, main = v, xlab = v,
                    col = grDevices::adjustcolor(studio_palette(1), 0.85),
                    border = "white")
@@ -37,6 +38,7 @@ plot_desc_box <- function(result, popts) {
   graphics::par(mfrow = plot_layout(length(p$num_vars)))
   cols <- studio_palette(max(1L, nlevels(p$group_values)))
   for (v in p$num_vars) {
+    if (all(is.na(p$data[[v]]))) { plot_no_values(v); next }
     if (is.null(p$group_values)) {
       graphics::boxplot(p$data[[v]], main = v, ylab = v, col = "#C9DCEC",
                         border = studio_palette(1), medcol = studio_palette(4)[4],
@@ -87,6 +89,7 @@ plot_desc_qq <- function(result, popts) {
   graphics::par(mfrow = plot_layout(length(p$num_vars)))
   for (v in p$num_vars) {
     x <- stats::na.omit(p$data[[v]])
+    if (!length(x)) { plot_no_values(v); next }
     stats::qqnorm(x, main = v, pch = 19, col = grDevices::adjustcolor(studio_palette(1), 0.7))
     stats::qqline(x, col = studio_palette(4)[4], lwd = 2)
   }

@@ -71,6 +71,7 @@ script_descriptives <- function(df, name, id, roles, opts) {
   if (length(num_vars)) {
     out <- c(out, "", "# Plots (simplified versions of the figures in the app)",
       sprintf("for (v in %s_vars) {", id),
+      sprintf("  if (all(is.na(%s[[v]]))) next   # nothing to plot", name),
       sprintf("  hist(%s[[v]], main = v, xlab = v)", name),
       if (grouped) sprintf("  boxplot(%s[[v]] ~ %s, main = v, xlab = %s, ylab = v)", name, g, script_str(group))
       else sprintf("  boxplot(%s[[v]], main = v, ylab = v)", name),

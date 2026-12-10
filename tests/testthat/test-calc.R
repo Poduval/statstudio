@@ -222,3 +222,27 @@ test_that("visualisation prepares each chart type and rejects wrong variable typ
   neg <- data.frame(g = c("a", "b"), v = c(-1, 2))
   expect_error(calc_visualisation(apply_types(neg), "pie", "g", "v"), "negative")
 })
+
+test_that("one-sample tests leave the second variable out and say so", {
+  for (test in c("t1", "shapiro")) {
+    res <- run_tests(iris, list(x = "Sepal.Length", y = "Petal.Length"), list(test = test))
+    expect_no_match(names(res@pvalues), "Petal.Length", fixed = TRUE)
+    expect_match(res@notes, "(Petal.Length) was not used", fixed = TRUE, all = FALSE)
+    multi <- run_tests(iris, list(x = c("Sepal.Length", "Sepal.Width"), y = "Petal.Length"), list(test = test))
+    expect_no_match(names(multi@pvalues), "Petal.Length", fixed = TRUE)
+    expect_match(multi@notes, "was not used", fixed = TRUE, all = FALSE)
+  }
+})
+
+test_that("correlation names a constant column instead of failing later", {
+  d <- data.frame(a = rep(1, 10), b = 1:10)
+  expect_error(calc_correlation(d, c("a", "b")), "No correlation can be computed for \"a\"", fixed = TRUE)
+})
+
+test_that("descriptive plots draw a column without any values", {
+  d <- data.frame(a = rep(NA_real_, 10), b = 1:10)
+  res <- run_descriptives(d, list(vars = c("a", "b")), list(stats = "mean"))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  for (plot in res@plots) expect_no_error(plot(res, list()))
+})

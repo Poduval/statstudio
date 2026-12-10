@@ -19,6 +19,9 @@ multi_tests <- c("t1", "t2", "wilcox", "kruskal", "var", "shapiro", "chisq", "fi
 # Tests whose input is a two-way table of two categorical variables.
 table_tests <- c("chisq", "fisher", "mcnemar")
 
+# Tests of a single variable: a second variable, if given, is not used.
+one_sample_tests <- c("t1", "shapiro")
+
 #' Drop unused levels and require exactly two groups.
 #'
 #' @param g Grouping factor.
@@ -60,7 +63,10 @@ calc_test <- function(data, x, y = NULL, test = "t1", alternative = "two.sided",
                       mu = 0, conf_level = 0.95, var_equal = FALSE, adjust = "holm") {
   adjust <- adjust_method(adjust)
   y <- if (length(y)) y else NULL
-  out <- list(kind = test, x = x, y = y, mu = mu, extra = list(), alpha = 1 - conf_level)
+  ignored_y <- if (test %in% one_sample_tests) y
+  if (length(ignored_y)) y <- NULL
+  out <- list(kind = test, x = x, y = y, ignored_y = ignored_y, mu = mu, extra = list(),
+              alpha = 1 - conf_level)
 
   if (test %in% table_tests) {
     if (is.null(y)) stop("Add a second variable for this test.", call. = FALSE)
@@ -209,7 +215,8 @@ calc_test_multi <- function(data, xs, y = NULL, test = "t1", alternative = "two.
   tab <- round_df(tab, 4)
   tab[["p-value"]] <- fmt_p(raw)
   tab[["Adjusted p"]] <- fmt_p(adj)
-  list(kind = "multi", test_kind = test, x = names(runs), y = y, runs = runs, table = tab,
+  list(kind = "multi", test_kind = test, x = names(runs), y = runs[[1]]$y,
+       ignored_y = runs[[1]]$ignored_y, runs = runs, table = tab,
        pvals = raw, adjusted = adj, failed = failed, adjust = adjust, alpha = alpha,
        method = runs[[1]]$test$method)
 }

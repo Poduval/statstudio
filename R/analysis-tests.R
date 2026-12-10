@@ -19,16 +19,25 @@ analysis_tests <- function() {
                hint = "Groups (2 levels) for two-sample tests, the second measure for paired tests")
     ),
     options_ui = function(opt) {
+      test <- js_opt(opt, "test")
       tagList(
-        selectInput(opt("test"), "Test", choices = test_choices),
-        radioButtons(opt("alternative"), "Alternative hypothesis",
-                     choices = c("Two-sided" = "two.sided", "Less" = "less", "Greater" = "greater"),
-                     inline = TRUE),
-        numericInput(opt("mu"), "Hypothesised value (one-sample tests)", 0, step = 0.1),
+        selectInput(opt("test"), "Test", choices = test_choices, selected = "t2"),
+        conditionalPanel(
+          sprintf("['t1','t2','tpair','wilcox','var','fisher'].indexOf(%s) >= 0", test),
+          radioButtons(opt("alternative"), "Alternative hypothesis",
+                       choices = c("Two-sided" = "two.sided", "Less" = "less", "Greater" = "greater"),
+                       inline = TRUE)),
+        conditionalPanel(
+          sprintf("%s == 't1' || (%s == 'wilcox' && %s == 0)", test, test, js_n_vars(opt, "y")),
+          numericInput(opt("mu"), "Hypothesised value", 0, step = 0.1)),
         sliderInput(opt("conf"), "Confidence level", 0.80, 0.99, 0.95, step = 0.01),
-        checkboxInput(opt("var_equal"), "Assume equal variances (Student t-test)", FALSE),
-        selectInput(opt("adjust"), "p-value adjustment (several variables, Kruskal-Wallis pairs)",
-                    choices = adjust_choices)
+        conditionalPanel(
+          sprintf("%s == 't2'", test),
+          checkboxInput(opt("var_equal"), "Assume equal variances (Student t-test)", FALSE)),
+        conditionalPanel(
+          sprintf("%s == 'kruskal' || (%s != 'tpair' && %s > 1)", test, test, js_n_vars(opt, "x")),
+          selectInput(opt("adjust"), "p-value adjustment (several variables, Kruskal-Wallis pairs)",
+                      choices = adjust_choices))
       )
     },
     plot_options_ui = function(popt) {
@@ -67,6 +76,7 @@ run_tests <- function(data, roles, opts) {
     notes <- c(notes, sprintf(
       "Pairwise p-values use %s adjustment, which controls %s.", adjust_label(adjust), adjust_controls(adjust)))
   }
+  notes <- c(notes, note_ignored_y(res))
   plots <- list("Main plot" = plot_test_main)
   if (!is.null(res$xv) || !is.null(res$diff)) plots[["Normal Q-Q"]] <- plot_test_qq
   what <- switch(res$kind,
@@ -82,6 +92,13 @@ run_tests <- function(data, roles, opts) {
                  summary = interpret_p(res$test$p.value, 1 - conf, what),
                  payload = list(res = res), methods = methods_test(res, conf),
                  pvalues = stats::setNames(res$test$p.value, test_label(res)))
+}
+
+# Says that a one-sample test left the second variable out.
+note_ignored_y <- function(res) {
+  if (length(res$ignored_y)) {
+    sprintf("This is a one-sample test, so the second variable (%s) was not used.", res$ignored_y)
+  }
 }
 
 # What a single test tests, for the chapter-level p-value list.
@@ -105,6 +122,7 @@ run_tests_multi <- function(xs, args, conf, adjust) {
     notes <- c(notes, sprintf("Skipped (test not possible): %s.",
                               paste(sprintf("%s (%s)", names(res$failed), res$failed), collapse = "; ")))
   }
+  notes <- c(notes, note_ignored_y(res))
   n_sig <- sum(res$adjusted < res$alpha)
   summary <- sprintf(
     "%d of %d tests are significant at alpha = %s after %s adjustment (%d before adjustment).",

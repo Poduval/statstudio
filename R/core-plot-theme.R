@@ -33,6 +33,15 @@ plot_message <- function(msg) {
   graphics::text(0.5, 0.5, msg, col = "#64748B", cex = 1.2)
 }
 
+#' Empty panel for a variable without any values, keeping its place in a grid
+#' of small plots.
+#' @noRd
+plot_no_values <- function(v) {
+  graphics::plot.new()
+  graphics::title(main = v)
+  graphics::text(0.5, 0.5, "No values to plot", col = "#64748B")
+}
+
 #' Number of columns/rows for an array of `n` small plots.
 #' @noRd
 plot_layout <- function(n) {

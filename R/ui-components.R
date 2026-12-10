@@ -221,3 +221,22 @@ data_kpis <- function(d) {
     kpi_tile("Missing cells", format(i$missing, big.mark = ","),
              sprintf("%.1f%% of all cells", 100 * i$missing / max(1, i$rows * i$cols)), "alert"))
 }
+
+# ---- options that only apply sometimes ----
+# An option is shown only when it changes the result. These build the JavaScript
+# conditions for `conditionalPanel()` inside a wizard.
+
+#' JavaScript for the value of a wizard option.
+#' @param opt The id builder given to `Analysis@options_ui`.
+#' @param name Option name.
+#' @noRd
+js_opt <- function(opt, name) sprintf("input['%s']", opt(name))
+
+#' JavaScript for the number of variables in a role slot.
+#' @param opt The id builder given to `Analysis@options_ui` (the roles input
+#'   sits next to the option inputs).
+#' @param role Role name.
+#' @noRd
+js_n_vars <- function(opt, role) {
+  sprintf("[].concat((input['%s'] || {})['%s'] || []).length", sub("opt_$", "roles", opt("")), role)
+}

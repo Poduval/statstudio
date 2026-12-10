@@ -20,8 +20,10 @@ analysis_regression <- function() {
     ),
     options_ui = function(opt) {
       tagList(
-        selectInput(opt("method"), "Correlation method",
-                    choices = c("Pearson" = "pearson", "Spearman" = "spearman", "Kendall" = "kendall")),
+        conditionalPanel(
+          sprintf("%s == 0", js_n_vars(opt, "response")),
+          selectInput(opt("method"), "Correlation method",
+                      choices = c("Pearson" = "pearson", "Spearman" = "spearman", "Kendall" = "kendall"))),
         sliderInput(opt("conf"), "Confidence level", 0.80, 0.99, 0.95, step = 0.01)
       )
     },
