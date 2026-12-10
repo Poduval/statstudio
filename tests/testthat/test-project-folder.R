@@ -5,34 +5,56 @@ demo_folder_project <- function() {
     roles = list(vars = "len"), opts = list(stats = "mean", digits = 2)))
 }
 
-test_that("the project folder holds the R code, prepared data, report and Quarto file", {
+test_that("the project folder holds source data, 1_data.R, data.RData, 2_analysis.R and the report", {
   p <- demo_folder_project()
   zip <- tempfile(fileext = ".zip")
   write_project_folder_zip(p, zip, "qmd")
   files <- utils::unzip(zip, list = TRUE)$Name
   expect_true(all(startsWith(files, "tooth-growth/")))
-  for (f in c("tooth-growth.R", "tooth-growth.RData", "tooth-growth.Rproj", "tooth-growth-report.html", "tooth-growth.qmd")) {
+  for (f in c("toothgrowth.csv", "1_data.R", "data.RData", "2_analysis.R", "3_report.qmd",
+              "3_report.html", "tooth-growth.Rproj")) {
     expect_true(paste0("tooth-growth/", f) %in% files, info = f)
   }
   out <- withr::local_tempdir()
   utils::unzip(zip, exdir = out)
+  dir <- file.path(out, "tooth-growth")
   env <- new.env()
-  load(file.path(out, "tooth-growth", "tooth-growth.RData"), envir = env)
+  load(file.path(dir, "data.RData"), envir = env)
   expect_equal(ls(env), "data")
-  expect_equal(dim(env$data), dim(project_data(p)))
-  expect_match(paste(readLines(file.path(out, "tooth-growth", "tooth-growth.R"), warn = FALSE), collapse = "\n"),
-               "Analysis script", fixed = TRUE)
-  expect_match(paste(readLines(file.path(out, "tooth-growth", "tooth-growth.qmd"), warn = FALSE), collapse = "\n"),
-               "format:", fixed = TRUE)
+  expect_equal(env$data, project_data(p))
+  code <- function(f) paste(readLines(file.path(dir, f), warn = FALSE), collapse = "\n")
+  expect_match(code("1_data.R"), "Step 1 (data)", fixed = TRUE)
+  expect_match(code("2_analysis.R"), "load(\"data.RData\")", fixed = TRUE)
+  expect_false(grepl("read.csv", code("2_analysis.R"), fixed = TRUE))
+  expect_match(code("3_report.qmd"), "format:", fixed = TRUE)
 })
 
-test_that("R Markdown can replace Quarto, and large data brings its CSV along", {
+test_that("1_data.R then 2_analysis.R run in the project folder and rebuild the prepared data", {
+  p <- demo_folder_project()
+  p <- project_add_step(p, prep_filter(Filter(list(FilterCondition("supp", "==", "VC")))))
+  p <- project_add_step(p, prep_transform("log_len", "len", "log"))
+  dir <- withr::local_tempdir()
+  write_project_folder(p, dir, "qmd")
+  shipped <- new.env(); load(file.path(dir, "data.RData"), envir = shipped)
+  unlink(file.path(dir, "data.RData"))
+  withr::with_dir(dir, {
+    ge <- new.env()
+    sys.source("1_data.R", envir = ge)
+    expect_true(file.exists("data.RData"))
+    rebuilt <- new.env(); load("data.RData", envir = rebuilt)
+    expect_equal(rebuilt$data, shipped$data)
+    expect_error(suppressMessages(utils::capture.output(sys.source("2_analysis.R", envir = new.env()))), NA)
+  })
+})
+
+test_that("R Markdown can replace Quarto, and any data size gets its CSV", {
   p <- Project(data.frame(x = rnorm(30000), y = rnorm(30000)), name = "Big", data_name = "big")
   p <- project_add_chapter(p, "Chapter 1")
   dir <- withr::local_tempdir()
   files <- write_project_folder(p, dir, "rmd")
-  expect_true(all(c("big.R", "big.RData", "big.Rproj", "big-report.html", "big.Rmd", "big.csv") %in% files))
-  expect_false("big.qmd" %in% files)
+  expect_true(all(c("big.csv", "1_data.R", "data.RData", "2_analysis.R", "3_report.Rmd",
+                    "3_report.html", "big.Rproj") %in% files))
+  expect_false("3_report.qmd" %in% files)
 })
 
 test_that("the landing page makes every export from a project row", {
@@ -48,7 +70,7 @@ test_that("the landing page makes every export from a project row", {
     }
     pid <- state$rv$project_id
     zip <- output[[paste0("folder_", pid)]]
-    expect_true(any(grepl("tooth-growth.RData", utils::unzip(zip, list = TRUE)$Name, fixed = TRUE)))
+    expect_true(any(grepl("data.RData", utils::unzip(zip, list = TRUE)$Name, fixed = TRUE)))
     csv <- utils::read.csv(output[[paste0("data_", pid)]])
     expect_equal(dim(csv), dim(datasets::ToothGrowth))
     reopened <- load_project(output[[paste0("file_", pid)]])

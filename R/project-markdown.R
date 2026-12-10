@@ -189,12 +189,15 @@ build_markdown <- function(project, fig_dir, format = "md", cache = NULL, now = 
 }
 
 #' Write `<name>.<ext>` and `figures/` into `dir`; returns the document name.
+#' @param doc_name File name without extension (default: the project's slug).
 #' @noRd
-write_markdown_files <- function(project, dir, format = c("md", "rmd", "qmd"), cache = NULL) {
+write_markdown_files <- function(project, dir, format = c("md", "rmd", "qmd"), cache = NULL,
+                                 doc_name = NULL) {
   format <- match.arg(format)
   dir.create(dir, showWarnings = FALSE, recursive = TRUE)
   base <- slugify(project@name)
-  doc <- paste0(if (nzchar(base)) base else "report", ".", md_formats[[format]])
+  if (is.null(doc_name)) doc_name <- if (nzchar(base)) base else "report"
+  doc <- paste0(doc_name, ".", md_formats[[format]])
   txt <- build_markdown(project, file.path(dir, "figures"), format, cache)
   writeLines(enc2utf8(txt), file.path(dir, doc), useBytes = TRUE)
   doc

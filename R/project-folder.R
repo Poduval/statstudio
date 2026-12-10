@@ -2,12 +2,14 @@
 # "Save project" on the Projects page gives one folder named after the project:
 #
 #   <name>/
-#     <name>.R             the full R code (base R only)
-#     <name>.RData         the prepared data (object `data`: steps and column types applied)
-#     <name>-report.html   the self-contained report
-#     <name>.qmd           the same report as Quarto (or .Rmd), with its figures/ folder
-#     <name>.Rproj         RStudio project file: double-click to open the folder in RStudio
-#     <name>.csv           only when the data is too large to be embedded in the R code
+#     <data>.csv         the source data (as imported)
+#     1_data.R           reads the .csv, sets column types, applies the data
+#                        preparation steps and saves data.RData
+#     data.RData         the prepared data (object `data`)
+#     2_analysis.R       loads data.RData and runs every analysis (base R only)
+#     3_report.qmd       the report as Quarto (or .Rmd), with its figures/ folder
+#     3_report.html      the self-contained report
+#     <name>.Rproj       RStudio project file: double-click to open the folder in RStudio
 #
 # Delivered as one zip so any browser can download it. Pure R, no Shiny.
 
@@ -32,25 +34,21 @@ write_project_folder <- function(project, dir, format = c("qmd", "rmd"), cache =
   base <- slugify(project@name)
   if (!nzchar(base)) base <- "project"
 
-  write_script(project, file.path(dir, paste0(base, ".R")), cache)
+  write_data_csv(project, file.path(dir, script_data_file(project)))
+  write_script(project, file.path(dir, "1_data.R"), cache, part = "data")
 
-  data <- project_data(project)
   env <- new.env(parent = emptyenv())
-  assign("data", data, envir = env)
-  save(list = "data", envir = env, file = file.path(dir, paste0(base, ".RData")))
+  assign("data", project_data(project), envir = env)
+  save(list = "data", envir = env, file = file.path(dir, "data.RData"))
 
+  write_script(project, file.path(dir, "2_analysis.R"), cache, part = "analysis")
+
+  md <- write_markdown_files(project, dir, format, cache, doc_name = "3_report")
+  write_report(project, file.path(dir, "3_report.html"), cache)
   write_rproj(file.path(dir, paste0(base, ".Rproj")))
 
-  write_report(project, file.path(dir, paste0(base, "-report.html")), cache)
-
-  md <- write_markdown_files(project, dir, format, cache)
-  files <- c(paste0(base, ".R"), paste0(base, ".RData"), paste0(base, ".Rproj"), paste0(base, "-report.html"), md, "figures")
-
-  if (!script_embeds_data(project)) {
-    csv <- script_data_file(project)
-    write_data_csv(project, file.path(dir, csv))
-    files <- c(files, csv)
-  }
+  files <- c(script_data_file(project), "1_data.R", "data.RData", "2_analysis.R", md,
+             "figures", "3_report.html", paste0(base, ".Rproj"))
   files[file.exists(file.path(dir, files))]
 }
 
