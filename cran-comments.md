@@ -12,13 +12,18 @@ set this option to a folder under `tempdir()`.
 
 ## Test environments
 
-* local macOS, R 4.5.0 (`R CMD check --as-cran`, `_R_CHECK_FORCE_SUGGESTS_=true`)
-* Ubuntu 24.04 (Docker, aarch64), R 4.6.2 (`--as-cran --no-manual`): OK
+* local macOS (aarch64), R 4.5.0: `R CMD check --as-cran` with
+  `_R_CHECK_FORCE_SUGGESTS_=true`
+* GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release and
+  oldrel-1)
+* win-builder, R-devel: TODO add the result before submitting
 
 ## R CMD check results
 
-0 errors | 0 warnings | 2 notes
+0 errors | 0 warnings | 3 notes (local macOS)
 
 * "New submission" (CRAN incoming feasibility).
+* "checking for future file timestamps ... unable to verify current time": the
+  check could not reach its time server; not a package issue.
 * "Skipping checking HTML validation: 'tidy' doesn't look like recent enough
   HTML Tidy": a local tool limitation, not a package issue.
