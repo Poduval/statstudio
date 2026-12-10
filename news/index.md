@@ -2,7 +2,13 @@
 
 ## statstudio 1.0.0
 
-First CRAN release.
+First stable release.
+
+**This first version is written in base R only.** The analyses, the
+plots and the exported R code use only the packages that ship with R. No
+tidyverse packages are used, so the exported scripts contain no pipe
+operators (`%>%` or `|>`). The app itself needs `shiny`, `S7`,
+`jsonlite` and `commonmark`.
 
 [`statstudio::app()`](https://poduval.github.io/statstudio/reference/app.md)
 launches **STATS Studio**, a no-code, drag-and-drop statistical

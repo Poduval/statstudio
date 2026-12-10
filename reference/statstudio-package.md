@@ -23,8 +23,14 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Rakesh Poduval <poduval.rakesh@icloud.com>
+**Maintainer**: Rakesh Poduval <poduval.rakesh@icloud.com> \[copyright
+holder\]
 
 Authors:
 
-- Rakesh Poduval <poduval.rakesh@icloud.com>
+- Rakesh Poduval <poduval.rakesh@icloud.com> \[copyright holder\]
+
+Other contributors:
+
+- The Plus Jakarta Sans Project Authors (Bundled Plus Jakarta Sans font
+  files) \[copyright holder\]

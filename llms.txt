@@ -11,6 +11,12 @@ It opens a point-and-click interface in your browser, running locally on
 your own computer. You do the analysis in the UI, with no coding, no
 server and no account. Your data never leaves your machine.
 
+**Version 1.0.0 is written in base R only.** For this first version, the
+analyses, the plots and the exported R code use only the packages that
+ship with R. No tidyverse packages are used, so you will not see pipe
+operators (`%>%` or `|>`) in the exported scripts. The app itself still
+needs `shiny`, `S7`, `jsonlite` and `commonmark` to run.
+
 ## Table of contents
 
 - [Why STATS Studio?](#why-stats-studio)

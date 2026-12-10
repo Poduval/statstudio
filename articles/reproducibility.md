@@ -32,6 +32,10 @@ so the script rebuilds the prepared data first. You can:
 - read exactly what was done, which is a gentle way to learn R;
 - extend the analysis with your own code.
 
+In this first version (1.0.0) the script is written in **base R only**.
+It uses no tidyverse packages, so there are no pipe operators (`%>%` or
+`|>`) in it.
+
 The package’s own tests compare the script output with the app output
 for every analysis, so the two cannot drift apart silently.
 

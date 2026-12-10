@@ -17,7 +17,9 @@ and the result on the right. Each pane scrolls on its own.
     it is *required* or *optional* and which variable types it accepts
     (numeric, categorical, or any). A variable of the wrong type is
     refused with a clear message.
-2.  **Options**: sensible defaults; change only what you need.
+2.  **Options**: sensible defaults; change only what you need. Only the
+    options that apply to the chosen test or chart, and to the variables
+    in the slots, are shown.
 3.  **Result**: press **Preview** to see a plain-language conclusion, a
     copyable methods paragraph, tables that download as CSV, and plots
     that download as PNG. The **Plot options** panel changes how the
