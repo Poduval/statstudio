@@ -93,8 +93,10 @@ main { min-height: calc(100vh - var(--topbar-h)); }
 .gallery-empty { padding: 16px 0; }
 
 @media (max-width: 900px) {
-  .landing-main { grid-template-columns: 1fr; }
-  .landing-split { grid-template-columns: 1fr; height: auto; }
+  .landing-main { grid-template-columns: minmax(0, 1fr); }
+  .landing-split { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .section-title { flex-wrap: wrap; }
+  .section-title-sub { white-space: normal; }
   .rail, .gallery { height: auto; }
   .gallery-scroll { max-height: 70vh; }
   .cap-grid { grid-template-columns: 1fr; }
@@ -114,6 +116,14 @@ main { min-height: calc(100vh - var(--topbar-h)); }
   .topbar-add .btn-label { display: none; }
   .crumb-num { display: none; }
   .project-switch { max-width: 120px; }
+}
+/* Phones: no room for the top-bar button; the Analyses page has its own */
+@media (max-width: 480px) {
+  .studio-root[data-section="project"] .topbar-add { display: none; }
+  .topbar, .studio-root[data-section="project"] .projectnav { gap: 6px; }
+  .projectbar-tabs { gap: 0; }
+  .projectbar-tabs .crumb { padding: 8px 6px; font-size: .86rem; }
+  .project-switch { max-width: 90px; }
 }
 
 /* Busy indicator: a bar under the top edge and a small label (studio.js) */

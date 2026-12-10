@@ -57,7 +57,7 @@ body.has-selection .role-slot.is-compatible .slot-drop { background: var(--accen
   .wizard { height: auto; }
   .wiz-head { flex-wrap: wrap; }
   .wiz-title p { white-space: normal; }
-  .wiz-body { grid-template-columns: 1fr; }
+  .wiz-body { grid-template-columns: minmax(0, 1fr); }
   .data-pane { max-height: 220px; border-right: 0; border-bottom: 1px solid var(--border); }
   .chip-list { flex-direction: row; flex-wrap: wrap; }
   .chip-list .chip { width: auto; }

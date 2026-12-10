@@ -195,4 +195,4 @@ html[data-theme="dark"] .chip-glyph { background: rgba(255,255,255,.1); }
 .preview-details > summary::after { content: "\25B8"; margin-left: auto; color: var(--muted); transition: transform .15s; }
 .preview-details[open] > summary::after { transform: rotate(90deg); }
 .preview-details[open] > summary { border-bottom: 1px solid var(--border); }
-@media (max-width: 1000px) { .data-split { grid-template-columns: 1fr; } .detail-pane { position: static; } }
+@media (max-width: 1000px) { .data-split { grid-template-columns: minmax(0, 1fr); } .detail-pane { position: static; } }
